@@ -1,3 +1,5 @@
+- **v1.1.3** (2025-05-07)
+  - Fix compatibility with Klipper not getting the z-endstop.
 - **v1.1.2** (2024-08-01)
   - Fix compatibility with Klipper not reading the zero_reference_position from the bed mesh.
 - **v1.1.1** (2024-07-30)
