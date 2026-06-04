@@ -1,13 +1,50 @@
-- A z endstop where the tip of the nozzle drives on a switch (like the standard
-  Voron V1/V2 enstop). **It does not work with the virtual pin of the probe as an endstop!**
-  It is not necessary to have a Voron printer, but this type of endstop.
-- A magnetic switch based probe at the print head - instead of the standard inductive probe
-  (e.g. [this one from Annex](https://github.com/Annex-Engineering/Quickdraw_Probe),
-  or the popular drop in replacement [KlickyProbe](https://github.com/jlas1/Klicky-Probe)
-  with many mounting options)
-- Both, the z endstop and the mag-probe are configured correctly and homing (and QGL/Z-Tilt) are working.
-- The probe has to be configured as normally normally closed contact. Then, macros can detect
-  if the probe is properly attached/released. Additionally, the plugin checks just before
-  every probing if the mag-probe is still attached to the print head - otherwise it will stop!
-- (My previous Klipper macro to compensate for the temperature dependent expansion of the
-  z endstop rod is **not** needed anymore.)
+# Requirements
+
+Use this page to confirm that your printer and Klipper or Kalico configuration are compatible before installing the plugin.
+
+## Hardware
+
+The plugin requires both of these Z references:
+
+- A physical Z endstop that is triggered by the tip of the nozzle, similar to the standard Voron V1/V2 endstop.
+- A magnetic switch-based probe mounted on the printhead, such as [Annex Quickdraw Probe](https://github.com/Annex-Engineering/Quickdraw_Probe) or [Klicky Probe](https://github.com/jlas1/Klicky-Probe).
+
+> **Warning:** A virtual probe pin cannot be used as the Z endstop for this plugin.
+
+The printer does not need to be a Voron, but it must use this style of nozzle-contact Z endstop.
+
+## Firmware
+
+Supported firmware setups:
+
+- Klipper installations that load external modules from `klippy/extras`.
+- Kalico installations that load external plugins from `klippy/plugins`.
+
+Kalico users must enable plugin overrides:
+
+```text
+[danger_options]
+allow_plugin_override: True
+```
+
+Unsupported probe/endstop setups:
+
+- BLTouch-style probes.
+- Beacon-style probes.
+- Other non-dockable or virtual probe implementations.
+- Virtual Z endstops for the Z calibration endstop.
+
+## Klipper Setup
+
+Before configuring `[z_calibration]`, make sure the normal printer setup is already reliable:
+
+- Z homing works with the physical Z endstop.
+- The magnetic probe attaches, docks, and triggers correctly.
+- Quad gantry leveling, Z tilt, or any similar leveling routine already works if your printer uses one.
+- The probe is configured as a normally closed contact. This lets macros detect whether the probe is attached or released, and lets the plugin stop before probing if the probe is not attached.
+
+If the probe is not already reliable, fix that first. For Klicky-style probes, the [Klicky Probe documentation](https://github.com/jlas1/Klicky-Probe) is a good starting point. There is also a detailed example configuration from [zellneralex](https://github.com/zellneralex/klipper_config/tree/master).
+
+## Next Step
+
+After confirming the requirements, read [Known Limitations](https://github.com/protoloft/klipper_z_calibration/wiki/Known-Limitations), then continue with [Installation](https://github.com/protoloft/klipper_z_calibration/wiki/How-To-Install-It).

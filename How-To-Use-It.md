@@ -1,102 +1,144 @@
->:point_up: **NOTE:** If you calibrate Z within a `SAVE_GCODE_STATE` and `RESTORE_GCODE_STATE`,
-> the calibrated offset will be lost after running `RESTORE_GCODE_STATE`!
+# Usage and Commands
 
-### Command CALIBRATE_Z
+This page explains how to run calibration, how to add it to `PRINT_START`, and what commands the plugin provides.
 
->:bulb: **NEW:** The configured position for probing on the bed can now be overridden by
-> using the new "BED_POSITION" parameter.
+> **Warning:** With the default offset path, do not wrap `CALIBRATE_Z` in `SAVE_GCODE_STATE` and `RESTORE_GCODE_STATE`. Restoring the previous G-code state also restores the previous G-code offset, so the calibrated offset will be lost.
 
-The z-offset calibration is started by:
+## CALIBRATE_Z
+
+Run the calibration with:
 
 ```text
 CALIBRATE_Z [NOZZLE_POSITION=<X mm, Y mm>] [SWITCH_POSITION=<X mm, Y mm>] [BED_POSITION=<X mm, Y mm>] [SWITCH_OFFSET=<offset>]
 ```
 
-The optional nozzle, switch and bed position parameter can be used to define a position by gcode or
-to use/test a different value. There are three ways in which the positions can be set (from highest to lowest priority):
+All parameters are optional when the corresponding values can be read from configuration.
 
-| Priority | nozzle position                  | switch position                  | bed position                    |
-|---------:|----------------------------------|----------------------------------|---------------------------------|
-|   __1.__ | parameter NOZZLE_POSITION        | parameter SWITCH_POSITION        | parameter BED_POSITION          |
-|   __2.__ | configuration nozzle_xy_position | configuration switch_xy_position | configuration bed_xy_position   |
-|   __3.__ | home_xy_position of safe_z_home  | configuration switch_xy_offsets  | zero_reference_position of mesh |
+`SWITCH_OFFSET` lets you test a different switch offset without editing the configuration and restarting Klipper.
 
-A position can be omitted from the configuration by using the corresponding parameter instead.
+Expected output:
 
-The SWITCH_OFFSET parameter can also be used to use a value by gcode or to test a different
-offset without the need to change the configuration and restart the Klipper firmware.
+```text
+CALIBRATE_Z: bed_probe=5.602 - (switch=7.366 - nozzle=2.202 + switch_offset=0.440) --> new_offset=-0.002750
+```
 
-If the probe is not attached to the printhead, calibration will be aborted (if a normally closed
-configuration is used). So, macros can help here to attach and detach the probe like this:
+The important value is `new_offset`. By default, the plugin resets the previous G-code Z offset and applies this value as the new offset. If `offset_gcode` is configured, that template receives the value as `params.Z` and is responsible for applying it.
+
+## Position Priority
+
+When a position can be provided in more than one place, the plugin uses this order:
+
+| Priority | Nozzle position | Switch position | Bed position |
+| ---: | --- | --- | --- |
+| 1 | `NOZZLE_POSITION` parameter | `SWITCH_POSITION` parameter | `BED_POSITION` parameter |
+| 2 | `nozzle_xy_position` | `switch_xy_position` | `bed_xy_position` |
+| 3 | `home_xy_position` from `[safe_z_home]` | `switch_xy_offsets` added to nozzle position | `zero_reference_position` from `[bed_mesh]` |
+
+A position can be omitted from configuration when it will always be provided as a command parameter.
+
+## Probe Attach and Dock
+
+If the probe is configured as normally closed and is not attached to the printhead, calibration stops before probing with the magnetic probe. The printer may already have moved to the switch or bed probing position before this check fails.
+
+You can handle probe attach and dock in either of these ways:
+
+- Prefer `start_gcode`, `before_switch_gcode`, and `end_gcode` in `[z_calibration]`.
+- Or wrap the base command with a macro.
+
+Example wrapper macro:
 
 ```gcode
 [gcode_macro CALIBRATE_Z]
 rename_existing: BASE_CALIBRATE_Z
 gcode:
-    {% set nozzle_position = params.NOZZLE_POSITION %}
-    {% set switch_position = params.SWITCH_POSITION %}
-    {% set bed_position = params.BED_POSITION %}
-    {% set switch_offset = params.SWITCH_OFFSET %}
-    G28                         # can also be a conditional homing macro
+    {% set nozzle_position = params.NOZZLE_POSITION|default("") %}
+    {% set switch_position = params.SWITCH_POSITION|default("") %}
+    {% set bed_position = params.BED_POSITION|default("") %}
+    {% set switch_offset = params.SWITCH_OFFSET|default("") %}
+    G28
     M117 Z-Calibration..
-    ATTACH_PROBE                # a macro for fetching the probe first
+    ATTACH_PROBE
     BASE_CALIBRATE_Z NOZZLE_POSITION={nozzle_position} SWITCH_POSITION={switch_position} BED_POSITION={bed_position} SWITCH_OFFSET={switch_offset}
-    DETACH_PROBE                # and parking it afterwards (or DOCK_PROBE in klicky macros)
+    DETACH_PROBE
     M117
 ```
 
->:bulb: **INFO:** Meanwhile, it's possible to use the "start_gcode" or "before_switch_gcode"
-> and the "end_gcode" instead of rewriting the `CALIBRATE_Z` command!
+## Print Start Order
 
-Then the `CALIBRATE_Z` command needs to be added to the `PRINT_START` macro.
+Add `CALIBRATE_Z` to your `PRINT_START` flow after the printer is homed and mechanically leveled.
 
-**:exclamation: And remove any z-offset adjustments here (like `SET_GCODE_OFFSET`) :exclamation:**
+Remove other Z-offset commands that would conflict with calibration, especially unconditional `SET_GCODE_OFFSET` commands before or during calibration. If you use a custom `offset_gcode`, make sure the print start flow does not also apply the same correction another way.
 
-The print start sequence might look like this:
+A typical sequence is:
 
-1. Home all axes
-2. Heat up the bed and nozzle (and chamber)
-3. Get probe, make QGL or Z-Tilt, park probe if needed
-4. Purge and clean the nozzle if available
-5. (Get probe), CALIBRATE_Z, (park probe)
-6. (Adjust z-offset if needed (e.g. textured plates))
-7. create/load mesh if used
-8. Print intro line
-9. Start printing...
+| Step | Action | Why |
+| ---: | --- | --- |
+| 1 | Home all axes. | Establish the printer reference positions. |
+| 2 | Heat the bed, nozzle, and chamber as needed. | Put the printer near the state used for printing. |
+| 3 | Attach the probe, run QGL or Z tilt, then dock the probe if needed. | Level the gantry or bed before final Z calibration. |
+| 4 | Purge and clean the nozzle if available. | Reduce nozzle ooze before nozzle-contact probing. |
+| 5 | Attach the probe if needed, run `CALIBRATE_Z`, then dock the probe if needed. | Calculate and apply the current calibration result. |
+| 6 | Apply any intentional final adjustment, such as a textured-plate offset. | Add material- or plate-specific tuning after calibration. |
+| 7 | Create or load the bed mesh if used. | Apply surface compensation for the print area. |
+| 8 | Print the intro line. | Prime the nozzle after calibration and mesh setup. |
+| 9 | Start the print. | Begin printing with the calibration result active. |
 
-For textured plates, it might be necessary to adjust the offset to be closer to the bed.
-This can be done from the slicers start GCode by adding a parameter to the `PRINT_START` macro
-**after** the Z calibration:
+> **Warning:** Do not home Z again after `CALIBRATE_Z`. If you home Z again, run `CALIBRATE_Z` again.
+
+## Optional Slicer Adjustment
+
+With the default G-code offset path, textured plates or other intentional first-layer adjustments can be applied as a relative adjustment after calibration:
 
 ```text
-# Adjust the G-Code z-offset if needed
 SET_GCODE_OFFSET Z_ADJUST={params.Z_ADJUST|default(0.0)|float} MOVE=1
 ```
 
-Then, you can use `PRINT_START Z_ADJUST=0.0` in your slicer. This does **not** reset the
-offset set by the calibration but adjusts it by the given value!
+Then pass a value from the slicer, for example:
 
->:point_up: **NOTE:** Do not home Z again after performing this calibration or it will
-> need to be performed again!
+```text
+PRINT_START Z_ADJUST=0.0
+```
 
-Now, I wish you happy printing with a perfect first layer every time - no matter what you have
-just modded on your printhead or bed, or what nozzle and flex plate you plan to use for your
-next project. It's just perfect :smiley:
+This adjusts the calibrated G-code offset. It does not reset it.
 
-#### Resetting the Calibration
+## Custom Offset Hook
 
-The calibration can be reset by executing this GCode command:
+Use `offset_gcode` when the calculated Z correction must be applied by custom G-code instead of the built-in `SET_GCODE_OFFSET` path. Its main use case is multiple-toolhead or toolchanger systems where each toolhead may need custom offset handling.
+
+The hook receives:
+
+| Hook | Parameter | Meaning |
+| --- | --- | --- |
+| `offset_gcode` | `params.Z` | Calculated Z correction from `CALIBRATE_Z`. |
+| `error_gcode` | `params.ERROR` | Error text from a failed `CALIBRATE_Z`; commonly used for buzzer or notification macros. |
+
+When a hook calls another macro, forward the parameter:
+
+```text
+[z_calibration]
+offset_gcode:
+    _APPLY_Z_CALIBRATION_OFFSET Z={params.Z}
+error_gcode:
+    _Z_CALIBRATION_ERROR ERROR="{params.ERROR}"
+```
+
+See [Configuration: G-Code Hooks](https://github.com/protoloft/klipper_z_calibration/wiki/How-To-Configure-It#g-code-hooks) and [Configuration Examples](https://github.com/protoloft/klipper_z_calibration/wiki/Configuration-Examples#custom-offset_gcode) for full examples.
+
+## Reset the Calibration
+
+Reset the applied G-code Z offset with:
 
 ```text
 SET_GCODE_OFFSET Z=0.0
 ```
 
-> **NOTE:** Running the `CALIBRATE_Z` command again will also reset the GCode offset before
-> reapplying the new one. So there is no need to add this to the `PRINT_START` macro.
+With the default path, running `CALIBRATE_Z` again also resets the previous G-code Z offset before applying the new one.
 
-#### Conditional Calibration
+This reset command only applies to the default `SET_GCODE_OFFSET` path. If `offset_gcode` changes a custom state, such as kinematic position, use the matching reset procedure for that custom state.
 
-If the calibration is only required once, the last successful calibration can be checked as follows:
+## Conditional Calibration
+
+If you only want to calibrate when there is no successful calibration in the current session, check `printer.z_calibration.last_query`:
 
 ```text
 {% if printer.z_calibration.last_query != True %}
@@ -104,47 +146,59 @@ If the calibration is only required once, the last successful calibration can be
 {% endif %}
 ```
 
-#### The Z Position Endstop
+## Position Endstop Suggestion
 
-The `CALIBRATE_Z` command also prints an adjusted position endstop value for the Z axis according
-to the offset just determined. This value can be used to adjust the `position_endstop` value in
-the configuration. This ensures that larger offsets do not occur.
+When the calculated offset is larger than `0.2` mm, `CALIBRATE_Z` also prints a possible new `stepper_z:position_endstop` value.
 
-### Command PROBE_Z_ACCURACY
+Use this only as a reference. Verify the printer mechanically and with slow moves before changing the configuration.
 
-There is also a PROBE_Z_ACCURACY command to test the accuracy of the z endstop:
+## PROBE_Z_ACCURACY
+
+Use this command to measure Z endstop repeatability at the configured nozzle endstop position:
 
 ```text
 PROBE_Z_ACCURACY [NOZZLE_POSITION=<X mm, Y mm>] [PROBE_SPEED=<mm/s>] [LIFT_SPEED=<mm/s>] [SAMPLES=<count>] [SAMPLE_RETRACT_DIST=<mm>]
 ```
 
-It calculates the maximum, minimum, average, median and standard deviation of multiple probe samples
-at the endstop by taking the configured nozzle position at the endstop. The optional parameters default
-to their corresponding settings in the z_calibration config section.
+It reports maximum, minimum, range, average, median, and standard deviation for multiple samples.
 
-### Command CALCULATE_SWITCH_OFFSET
+Optional parameters default to the corresponding `[z_calibration]` settings.
 
-This command is intended to help you find the correct switch-offset by manually
-calibrating the Z offset.
+Expected output:
+
+```text
+PROBE_Z_ACCURACY: probe z accuracy results: maximum 2.375000, minimum 2.370000, range 0.005000, average 2.372500, median 2.372500, standard deviation 0.002500
+```
+
+The range and standard deviation are the useful repeatability indicators.
+
+## CALCULATE_SWITCH_OFFSET
+
+Use this command to estimate `switch_offset` after a manual Z-offset check:
 
 ```text
 CALCULATE_SWITCH_OFFSET [SWITCH_OFFSET=<offset>]
 ```
 
-1. Set the `switch_offset` to any value greater 0.0 (for example: 0.5)
-2. Restart the Klipper firmware
-3. Run a `CALIBRATE_Z`
-4. Without the probe, move the nozzle to the center of the bed and perform a manual Z offset
-   calibration by moving the nozzle down, step by step, until it barely touches the print surface.
-5. Then, run the `CALCULATE_SWITCH_OFFSET`
-6. If everything is correct, it will print an estimated switch offset. Set this given value as
-   `switch_offset` in the configuration and test it.
-7. After verifying the switch offset, you can fine tune the the first layer by actually printing tests.
+Workflow:
 
-If the calculated switch-offset would be negative, a warning will be printed. This means that the
-nozzle is still too far away from the surface or something else is wrong with the setup.
+1. Set `switch_offset` to a positive starting value, such as `0.5`.
+2. Restart Klipper.
+3. Run `CALIBRATE_Z`.
+4. Without the probe, move the nozzle to the center of the bed.
+5. Manually move the nozzle down step by step until it barely touches the print surface.
+6. Run `CALCULATE_SWITCH_OFFSET`.
+7. If the result looks valid, set that value as `switch_offset`.
+8. Verify it with [Testing and Tuning](https://github.com/protoloft/klipper_z_calibration/wiki/How-To-Test-It), then fine-tune with first-layer prints.
 
-It may still be necessary to fine-tune the switch-offset afterwards to get a perfect first layer.
+If the calculated value would be negative, the command prints a warning. That means the nozzle is still too far from the surface or something else is wrong with the setup.
 
->:pushpin: **Note:** Again, the smaller the switch-offset, the further the
-> nozzle is away from the bed!
+Remember: decreasing `switch_offset` moves the nozzle farther away from the bed.
+
+Expected output:
+
+```text
+CALCULATE_SWITCH_OFFSET: switch_offset=0.500 - (current_z=0.020 - z_offset=-0.010) --> new switch_offset=0.470
+```
+
+Use the reported `new switch_offset` as a starting point, then verify it with slow moves and first-layer tests.

@@ -1,61 +1,69 @@
-1. A normal homing of all axes using the z endstop for Z (this is not part of this plugin).
-   Now we have a zero point in Z. Everything is now relative to this point. So, a new
-   homing would change the calibration because the homing is not as precise. This is one point,
-   why absolute offset values (of a calibration result) are not so relevant.
-2. Determine the height of the nozzle by touching the tip of the nozzle on the z endstop
-   (this can be slightly different to the homed one):
-   ![nozzle-position](https://user-images.githubusercontent.com/28778989/221304410-21439073-023c-474f-bcf8-0866a8ee4d4b.png)
-3. Determine the height of the mag-probe by probing the switch body at the z-endstop:
-   ![switch-position](https://user-images.githubusercontent.com/28778989/221304459-a0b864e3-7af3-46c8-ab76-5535110f7144.png)
-4. Calculate the offset between the tip of the nozzle and the trigger point of the
-   mag-probe:
+# How It Works
 
-   $nozzle switch offset = mag probe height - nozzle height + switch offset$
+This page explains the calibration sequence and the values used to calculate the final Z correction.
 
-   ![switch-offset](https://user-images.githubusercontent.com/28778989/221304654-1bbe52f5-72d2-4b41-a6ba-b78dfe3da72c.png)
+The important idea is that the plugin does not depend on one absolute Z value. It measures several related positions during the same calibration sequence and uses the differences between them.
 
-5. Determine the height of the print surface by probing one point with the mag-probe.
-6. Now, calculate the final offset:
+## Calibration Sequence
 
-   $probe offset = probed height - calculated nozzle switch offset$
+1. Klipper homes all axes normally, using the physical Z endstop for Z. This gives the printer a Z reference point. A later Z home can change that reference slightly, so run `CALIBRATE_Z` again after homing Z.
 
-7. Finally, the calculated offset is applied by using the `SET_GCODE_OFFSET` command
-   (a previous offset is reset first!).
+2. The nozzle touches the Z endstop. This measures the current nozzle height at the endstop.
 
-### There is still one Offset
+   ![Nozzle position](https://user-images.githubusercontent.com/28778989/221304410-21439073-023c-474f-bcf8-0866a8ee4d4b.png)
 
-The only disadvantage is, that the trigger point of the mag-probe cannot be probed directly.
-Therefore, the switch body is clicked onto the endstop. This small offset between the
-switch body and the trigger point can be taken from the data sheet of the switch. The good thing
-about this offset is that it is hardly affected by temperature changes or the like. On the other
-hand, this is the perfect setting for fine tuning the first layer.
+3. The magnetic probe switch body touches the Z endstop. This measures the probe switch body height at the same endstop.
 
-### Interference
+   ![Switch position](https://user-images.githubusercontent.com/28778989/221304459-a0b864e3-7af3-46c8-ab76-5535110f7144.png)
 
-Changes in temperature or humidity are not a big deal because the switch is not much
-affected by them, and all values are measured in a small time period and only the relations
-to each other are used. The nozzle height in step 2 can be determined some time later and even
-at a much higher temperature in the printer compared to the homing in step 1. Therefore, the
-nozzle is probed again and may vary slightly from the first reference position.
+4. The plugin calculates the relationship between the nozzle and the magnetic probe trigger point:
 
-### Example
+   ```text
+   nozzle_switch_offset = switch_height - nozzle_height + switch_offset
+   ```
 
-The output of the calibration with all determined positions looks like this
-(the offset result is the value that will be used as the GCode offset):
+   ![Switch offset](https://user-images.githubusercontent.com/28778989/221304654-1bbe52f5-72d2-4b41-a6ba-b78dfe3da72c.png)
+
+5. The magnetic probe probes the configured bed position.
+
+6. The plugin calculates the final offset:
+
+   ```text
+   probe_offset = probed_bed_height - nozzle_switch_offset
+   ```
+
+7. The plugin applies the new result. By default, it resets any previous G-code Z offset and applies the new result with `SET_GCODE_OFFSET`. If `offset_gcode` is configured, that template applies the result instead.
+
+## The Remaining Manual Offset
+
+The magnetic probe trigger point cannot be probed directly by the Z endstop. The plugin probes the switch body instead, then uses `switch_offset` to account for the distance between the switch body and the actual trigger point.
+
+This is the one value you still need to determine and tune. It can often start from the switch data sheet, and then be fine-tuned with first-layer tests.
+
+Important rule:
+
+> A smaller `switch_offset` moves the nozzle farther away from the bed. A larger `switch_offset` moves the nozzle closer to the bed.
+
+See [Configuration: Switch Offset](https://github.com/protoloft/klipper_z_calibration/wiki/How-To-Configure-It#switch-offset) for setup details.
+
+## Why Absolute Values Can Vary
+
+The absolute numbers reported by calibration can vary. That is expected. The plugin cares about the relationship between the measured positions.
+
+Temperature and humidity are less problematic because the nozzle height, switch body height, and bed height are measured close together in time. The nozzle may also be probed again at a different temperature than the original homing move, which is why the calibration should be treated as relative to the current homed state.
+
+## Example Output
+
+The calibration output shows the measured values and the final offset:
 
 ```text
-Z-CALIBRATION: probe=5.602 - (switch=7.366 - nozzle=2.202 + switch_offset=0.440) --> new offset=-0.002750
+CALIBRATE_Z: bed_probe=5.602 - (switch=7.366 - nozzle=2.202 + switch_offset=0.440) --> new_offset=-0.002750
 ```
 
-The endstop value is the homed Z position which is always zero or the configure
-"stepper_z:position_endstop" setting - and in this case, it's even the same as the
-probed nozzle height.
+The `new_offset` value is the calculated correction. By default, it becomes the applied G-code Z offset.
 
-### Thermal Frame Expansion
+## Thermal Frame Expansion
 
-There is a feature in Klipper to adjust the Z height to the thermal expansion of the
-printer frame continuously after starting a print. [Here](https://www.klipper3d.org/Config_Reference.html#z_thermal_adjust)
-is the documentation of it.
+Klipper also has a separate feature for adjusting Z height based on thermal frame expansion: [z_thermal_adjust](https://www.klipper3d.org/Config_Reference.html#z_thermal_adjust).
 
-In the meantime, this approach has even led to a slightly different further development
-by JiMcNulty and can be found [here](https://github.com/JiMcNulty/FDC).
+JiMcNulty built a related development from this approach: [FDC](https://github.com/JiMcNulty/FDC).
