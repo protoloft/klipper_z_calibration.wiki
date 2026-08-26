@@ -6,6 +6,19 @@ Action-needed notes in this changelog are historical. They apply when upgrading 
 
 ## v1.2.0 (Unreleased: testing/z-calibration-refactor)
 
+<!-- UNRELEASED:v1.2.0 -->
+> **Note:** This version is not released yet. It is available from the `testing/z-calibration-refactor` branch for testing. Pages in this wiki mark its newest changes with *Unreleased in v1.2.0*.
+<!-- /UNRELEASED:v1.2.0 -->
+
+- Find the Z endstop under Klipper's `generic_cartesian` kinematics, which builds the Z axis from a `[carriage]` section instead of `[stepper_z]` ([issue #169](https://github.com/protoloft/klipper_z_calibration/issues/169)).
+- Take the Z homing settings from the rail that registered the calibration endstop. On `corexz` and `hybrid_corexz`, the X rail answered for Z before, so probing used the X homing speed and the X `position_min` unless the options were configured explicitly.
+- List the registered endstop names when no Z endstop is found.
+- Warn in `klippy.log` when `safe_z_height` falls back to 20 mm.
+- Reject an empty `offset_gcode` or `error_gcode` and non-finite positions instead of accepting them silently.
+- Pass G-code hook parameters as a single line, so a multi-line error text no longer splits the generated G-code.
+- Name `BED_POSITION` instead of `NOZZLE_POSITION` in the error about a missing bed position.
+- Keep older `moonraker.conf` backups instead of overwriting them, and stop the installer with a clear message when all backup slots are in use.
+- Stop the installer with exit status `1` instead of `exit -1`, which the shell reported as `255`.
 - Add Klipper/Kalico compatibility helpers.
 - Support Kalico installs through `klippy/plugins`.
 - Load helper modules from the repository checkout through the linked `z_calibration.py` path.
@@ -24,6 +37,7 @@ Action needed:
 - On Kalico, enable `[danger_options] allow_plugin_override: True`.
 - If your existing `[update_manager z_calibration]` section has no `channel`, rerun `~/klipper_z_calibration/install.sh` or manually add `channel: stable` and restart Moonraker. Normal Moonraker updates do not migrate this automatically.
 - If `offset_gcode` or `error_gcode` calls another macro, forward the hook parameter explicitly, for example `Z={params.Z}` or `ERROR="{params.ERROR}"`.
+- On `corexz` and `hybrid_corexz` printers, check the probing behavior after updating. If `probing_speed`, `probing_second_speed`, `probing_retract_dist`, or `position_min` were not configured explicitly, they now come from the Z rail instead of the X rail.
 
 ## v1.1.3 (2025-05-07)
 

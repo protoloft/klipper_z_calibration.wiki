@@ -4,6 +4,10 @@ This wiki documents the `z_calibration` plugin for Klipper and Kalico. The plugi
 
 The goal is to make the first layer less sensitive to nozzle changes, flex plate changes, printhead changes, temperature changes, and small shifts in the Z endstop position. You should still start from a reasonable manual Z offset before relying on automatic calibration.
 
+<!-- UNRELEASED:v1.2.0 -->
+> **Version note:** This wiki documents `v1.2.0`, which is not released yet. Sections marked *Unreleased in v1.2.0* describe the newest changes and are only available from the testing branch. See the [Changelog](https://github.com/protoloft/klipper_z_calibration/wiki/Changelog) for the full list.
+<!-- /UNRELEASED:v1.2.0 -->
+
 ## Start Here
 
 Use this path if you are setting up the plugin for the first time:
