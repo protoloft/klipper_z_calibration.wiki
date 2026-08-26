@@ -2,6 +2,33 @@
 
 This page collects common problems and warnings that are easy to miss when reading the setup pages separately.
 
+## Errors at Klipper Startup
+
+These errors are reported while Klipper loads the configuration, before any command can run.
+
+| Message | Cause and fix |
+| --- | --- |
+| `No z-endstop found for z_calibration` | Klipper has no endstop registered under a Z rail name. Check that the Z rail has a physical `endstop_pin`, and see [Requirements: Kinematics](https://github.com/protoloft/klipper_z_calibration/wiki/Requirements#kinematics) for the supported kinematics. |
+| `A virtual endstop for z is not supported for z_calibration` | The Z rail uses `probe:z_virtual_endstop`. This plugin needs a separate physical endstop that the nozzle triggers. |
+| `A probe is needed for z_calibration` | No `[probe]` section is configured. The dockable probe must be set up before the plugin can load. |
+| `Unable to parse <option> in z_calibration` | A position option is not a valid `x,y` pair of finite numbers. |
+| `Klipper compatibility check failed for z_calibration: <topic>` | A live Klipper or Kalico object does not have the shape the plugin expects. This usually means an unsupported probe type is configured, or the firmware changed an API. Report the message together with the firmware version and the probe section. |
+
+<!-- UNRELEASED:v1.2.0 -->
+> **Unreleased in v1.2.0:** The missing-endstop error now also lists the endstops Klipper did register, which shows under which name your Z endstop actually appears. An empty `offset_gcode:` or `error_gcode:` is reported as `<option> in z_calibration cannot be blank` instead of being accepted as a hook that does nothing.
+<!-- /UNRELEASED:v1.2.0 -->
+
+## Errors While Running a Command
+
+| Message | Cause and fix |
+| --- | --- |
+| `must home axes first` | Z is not homed, or the plugin has not seen a Z homing yet in this session. Run `G28` before `CALIBRATE_Z`. |
+| `probe switch not closed - probe not attached?` | See [The Probe Is Reported as Not Attached](#the-probe-is-reported-as-not-attached). |
+| `probe samples exceed tolerance` | The samples at one position differ by more than `samples_tolerance` and the retries are used up. Check for nozzle ooze, a loose probe, or a sticking endstop pin, and see [Ooze Mitigation](https://github.com/protoloft/klipper_z_calibration/wiki/Ooze-Mitigation). |
+| `offset ... is outside the configured range` | The calculated offset left `offset_margins`. See [The Offset Is Large or Outside the Margins](#the-offset-is-large-or-outside-the-margins). |
+| `cannot find a bed position!` | Configure `bed_xy_position`, configure the mesh `zero_reference_position`, or pass `BED_POSITION` to `CALIBRATE_Z`. |
+| `must run CALIBRATE_Z first` | `CALCULATE_SWITCH_OFFSET` compares against the last calibration result. Run `CALIBRATE_Z` in the same session first. |
+
 ## The Calibrated G-Code Offset Disappears
 
 > **Warning:** With the default offset path, do not run `CALIBRATE_Z` inside `SAVE_GCODE_STATE` and `RESTORE_GCODE_STATE`.
@@ -14,7 +41,7 @@ This page collects common problems and warnings that are easy to miss when readi
 
 ## The Offset Is Large or Outside the Margins
 
-Start from a reasonable manual Z offset and a safe `stepper_z:position_endstop`. The plugin is intended to make a small automatic correction, not compensate for a badly configured Z reference.
+Start from a reasonable manual Z offset and a safe Z `position_endstop`, which is `stepper_z:position_endstop` in classic kinematics. The plugin is intended to make a small automatic correction, not compensate for a badly configured Z reference.
 
 If `CALIBRATE_Z` reports a possible new `position_endstop`, treat it as a suggestion only. Verify the setup mechanically and with slow manual moves before changing the configuration.
 
@@ -36,6 +63,14 @@ The probe should be configured as normally closed so Klipper can detect whether 
 Check the Z endstop, the endstop rod, and the position where the switch body touches the endstop.
 
 > **Warning:** Do not drive the endstop pin directly onto the switch actuator. Touch the switch body in a repeatable way instead.
+
+## The Installer Stops With a Backup Error
+
+The installer writes a backup of `moonraker.conf` before it changes the update manager section, and it never overwrites an existing backup.
+
+<!-- UNRELEASED:v1.2.0 -->
+> **Unreleased in v1.2.0:** Backups go to `moonraker.conf.bak`, then `moonraker.conf.bak.001`, `.002`, and so on. When all 20 slots are in use, the installer stops with `all 20 backup slots are in use` and changes nothing. Remove or archive the old backup files, then run the installer again.
+<!-- /UNRELEASED:v1.2.0 -->
 
 ## Adaptive Mesh Results Look Wrong
 

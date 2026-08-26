@@ -19,6 +19,7 @@ The installer:
 - Links `z_calibration.py` into Klipper's `klippy/extras` directory, or into Kalico's `klippy/plugins` directory when a Kalico plugin directory is present.
 - Adds this repository to Moonraker's update manager if the section is not already present.
 - Adds `channel: stable` to new Moonraker update manager sections and to existing no-channel sections when the installer is rerun.
+- Backs up `moonraker.conf` before it changes the update manager section.
 - Restarts Moonraker when it adds the update manager section.
 - Restarts Klipper or the configured Klipper service instances.
 
@@ -32,6 +33,10 @@ Only `z_calibration.py` is linked into Klipper or Kalico. Supporting Python modu
 > ```
 
 It is safe to run the installer multiple times.
+
+<!-- UNRELEASED:v1.2.0 -->
+> **Unreleased in v1.2.0:** When a check fails, the installer stops with exit status `1`. Earlier versions used `exit -1`, which the shell reported as `255`.
+<!-- /UNRELEASED:v1.2.0 -->
 
 ## Custom Paths
 
@@ -69,6 +74,8 @@ For manual installation on Kalico, link `z_calibration.py` into Kalico's `klippy
 ln -sf ~/klipper_z_calibration/z_calibration.py ~/klipper/klippy/plugins/z_calibration.py
 ```
 
+Use the path of your own Kalico checkout in that command. Kalico is often installed in `~/klipper` after a migration, but a fresh installation can also live in `~/kalico`.
+
 > **Warning:** Do not copy only `z_calibration.py` unless the helper module `klipper_compat.py` is also available from the copied file's real path. The installer uses a symlink so helper modules load from the repository checkout.
 
 Then restart Klipper or Kalico, not the printer firmware:
@@ -99,6 +106,12 @@ git clone https://github.com/protoloft/klipper_z_calibration.git
 It also assumes the plugin file is linked into Klipper or Kalico. See [Manual Installation](#manual-installation) for the correct link target.
 
 The installer preserves existing explicit `stable`, `beta`, or `dev` channels. New installer-created sections use `channel: stable`.
+
+Before changing `moonraker.conf`, the installer writes a backup next to it.
+
+<!-- UNRELEASED:v1.2.0 -->
+> **Unreleased in v1.2.0:** The backup goes to `moonraker.conf.bak` on the first changing run and to `moonraker.conf.bak.001`, `.002`, and so on afterwards, so an earlier backup is never overwritten. After 20 slots the installer stops and asks you to remove the old backups.
+<!-- /UNRELEASED:v1.2.0 -->
 
 If an existing `[update_manager z_calibration]` section has no `channel`, rerunning `install.sh` adds `channel: stable`.
 
