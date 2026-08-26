@@ -62,17 +62,12 @@ Before using automatic calibration in a print:
 
 For constraints that affect setup and print start macros, read [Known Limitations](https://github.com/protoloft/klipper_z_calibration/wiki/Known-Limitations).
 
-## Wiki Map
+## The Other Pages
 
-- [Why this plugin exists](https://github.com/protoloft/klipper_z_calibration/wiki/Why-This)
-- [Requirements](https://github.com/protoloft/klipper_z_calibration/wiki/Requirements)
-- [How it works](https://github.com/protoloft/klipper_z_calibration/wiki/What-It-Does)
-- [Installation](https://github.com/protoloft/klipper_z_calibration/wiki/How-To-Install-It)
-- [Configuration](https://github.com/protoloft/klipper_z_calibration/wiki/How-To-Configure-It)
-- [Configuration examples](https://github.com/protoloft/klipper_z_calibration/wiki/Configuration-Examples)
-- [Usage and commands](https://github.com/protoloft/klipper_z_calibration/wiki/How-To-Use-It)
-- [Testing and tuning](https://github.com/protoloft/klipper_z_calibration/wiki/How-To-Test-It)
-- [Ooze mitigation](https://github.com/protoloft/klipper_z_calibration/wiki/Ooze-Mitigation)
-- [Known limitations](https://github.com/protoloft/klipper_z_calibration/wiki/Known-Limitations)
-- [Troubleshooting](https://github.com/protoloft/klipper_z_calibration/wiki/Troubleshooting)
-- [Changelog](https://github.com/protoloft/klipper_z_calibration/wiki/Changelog)
+The setup path above covers the seven pages you need in order. These are the rest of the wiki:
+
+- [Why this plugin exists](https://github.com/protoloft/klipper_z_calibration/wiki/Why-This) - the problem it solves and when a modern probe is the better choice.
+- [Known limitations](https://github.com/protoloft/klipper_z_calibration/wiki/Known-Limitations) - constraints to know before putting `CALIBRATE_Z` into a print start macro.
+- [Troubleshooting](https://github.com/protoloft/klipper_z_calibration/wiki/Troubleshooting) - error messages, lost offsets, and probing that behaves unexpectedly.
+- [Ooze mitigation](https://github.com/protoloft/klipper_z_calibration/wiki/Ooze-Mitigation) - options when material on the nozzle affects the measurement.
+- [Changelog](https://github.com/protoloft/klipper_z_calibration/wiki/Changelog) - release notes and the required actions per version.
