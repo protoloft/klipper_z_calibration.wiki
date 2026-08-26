@@ -28,6 +28,6 @@ For the detailed measurement sequence, read [How It Works](https://github.com/pr
 
 Beacon and Cartographer probes are a newer option for many printers. Their contact or touch feature can detect when the nozzle itself touches the bed, so they can automatically handle Z offset changes from nozzle swaps, plate changes, and toolhead changes without a separate nozzle-contact endstop.
 
-These probes can also be very precise when installed correctly, and their scan workflows include temperature-aware behavior to  reduce thermal drift. For many modern printers, that may be the simpler hardware choice than combining a mechanical nozzle endstop with a dockable switch probe.
+These probes can also be very precise when installed correctly, and their scan workflows include temperature-aware behavior to reduce thermal drift. For many modern printers, that may be the simpler hardware choice than combining a mechanical nozzle endstop with a dockable switch probe.
 
-This plugin still fits printers that already use a physical nozzle endstop and a dockable magnetic probe, and it can remain useful where a simple mechanical switch is preferred. On very high-temperature printers, a dump mechanical switch may still be the bette choice than an electronic probe near the hot hot bead or chamber.
+This plugin still fits printers that already use a physical nozzle endstop and a dockable magnetic probe, and it can remain useful where a simple mechanical switch is preferred. On very high-temperature printers, a simple mechanical switch may still be a better choice than an electronic probe near the hot bed or chamber.
