@@ -136,6 +136,17 @@ With the default path, running `CALIBRATE_Z` again also resets the previous G-co
 
 This reset command only applies to the default `SET_GCODE_OFFSET` path. If `offset_gcode` changes a custom state, such as kinematic position, use the matching reset procedure for that custom state.
 
+## Status Reference
+
+The plugin exposes its last result through Klipper's status API as `printer.z_calibration`:
+
+| Key | Meaning |
+| --- | --- |
+| `last_query` | `True` after a successful `CALIBRATE_Z` in the current session, `False` before the first run and after a failed run. |
+| `last_z_offset` | The Z correction calculated by the last successful `CALIBRATE_Z`, or `None` if there was none yet. |
+
+Both keys are also visible in Mainsail and Fluidd, and `last_z_offset` is what `CALCULATE_SWITCH_OFFSET` compares the current Z position against.
+
 ## Conditional Calibration
 
 If you only want to calibrate when there is no successful calibration in the current session, check `printer.z_calibration.last_query`:
@@ -148,7 +159,7 @@ If you only want to calibrate when there is no successful calibration in the cur
 
 ## Position Endstop Suggestion
 
-When the calculated offset is larger than `0.2` mm, `CALIBRATE_Z` also prints a possible new `stepper_z:position_endstop` value.
+When the calculated offset is larger than `0.2` mm, `CALIBRATE_Z` also prints a possible new Z `position_endstop` value, which is `stepper_z:position_endstop` in classic kinematics.
 
 Use this only as a reference. Verify the printer mechanically and with slow moves before changing the configuration.
 
@@ -162,7 +173,14 @@ PROBE_Z_ACCURACY [NOZZLE_POSITION=<X mm, Y mm>] [PROBE_SPEED=<mm/s>] [LIFT_SPEED
 
 It reports maximum, minimum, range, average, median, and standard deviation for multiple samples.
 
-Optional parameters default to the corresponding `[z_calibration]` settings.
+Optional parameters default to the corresponding `[z_calibration]` settings:
+
+| Parameter | Default |
+| --- | --- |
+| `PROBE_SPEED` | `probing_second_speed` |
+| `LIFT_SPEED` | `lift_speed` |
+| `SAMPLES` | `samples` |
+| `SAMPLE_RETRACT_DIST` | `probing_retract_dist` |
 
 Expected output:
 

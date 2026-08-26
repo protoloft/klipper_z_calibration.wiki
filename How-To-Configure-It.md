@@ -31,7 +31,7 @@ Before adding `[z_calibration]`, confirm that:
 
 The probe Z offset does not need to be the final calibrated value, but it must be close enough to keep moves safe.
 
-> **Warning:** The `stepper_z:position_endstop` value does not need to be exact for this plugin, but it should still be safe. By default, the plugin only changes the G-code Z offset, and the nozzle can still be moved beyond that offset.
+> **Warning:** The Z `position_endstop` value, `stepper_z:position_endstop` in classic kinematics, does not need to be exact for this plugin, but it should still be safe. By default, the plugin only changes the G-code Z offset, and the nozzle can still be moved beyond that offset.
 
 ## Minimal Configuration
 
@@ -71,15 +71,23 @@ See [Configuration Examples](https://github.com/protoloft/klipper_z_calibration/
 | `switch_offset` | Required unless `SWITCH_OFFSET` is passed to `CALIBRATE_Z` | Positive offset from the probed switch body to the switch trigger point. See [Switch Offset](#switch-offset). |
 | `offset_margins` | `-1.0,1.0` | Minimum and maximum allowed calculated offset. A single value such as `1.0` becomes `-1.0,1.0`. Calibration stops if the result is outside the range. |
 | `safe_z_height` | `2 * probe:z_offset`; values below 3 mm fall back to 20 mm | Absolute Z position used before moving to the next XY position. |
-| `position_min` | `stepper_z:position_min` | Minimum valid Z position used for probing moves. |
+| `position_min` | Z rail `position_min` | Minimum valid Z position used for probing moves. |
 
 `offset_margins` must be either one numeric value or a `min,max` pair. A `min,max` pair must contain exactly two values, and the minimum must not be greater than the maximum.
+
+<!-- UNRELEASED:v1.2.0 -->
+> **Unreleased in v1.2.0:** When `safe_z_height` falls back to 20 mm because the configured or derived value is below 3 mm, the plugin writes a warning to `klippy.log`. All positions and offsets must be finite numbers; `nan` and `inf` are rejected while the configuration is read.
+<!-- /UNRELEASED:v1.2.0 -->
 
 > **Warning:** From version 1.2.0, the implementation no longer supports `max_deviation` or `clearance`. Remove them from `[z_calibration]`; use `offset_margins` and `safe_z_height` instead.
 
 ## Probing Settings
 
-These settings default to the corresponding `[probe]` or Z stepper values when omitted.
+These settings default to the corresponding `[probe]` or Z rail values when omitted. The Z rail is the rail that homes Z with the calibration endstop, which is `[stepper_z]` in classic kinematics. Its homing settings are read when Klipper homes the axis.
+
+<!-- UNRELEASED:v1.2.0 -->
+> **Unreleased in v1.2.0:** Under `generic_cartesian`, these values come from the rail of the Z `[carriage]`. The plugin also identifies the Z rail by the calibration endstop instead of by the axis its steppers report, which changes the defaults on `corexz` and `hybrid_corexz`. See [Known Limitations](https://github.com/protoloft/klipper_z_calibration/wiki/Known-Limitations#z-homing-settings-come-from-the-z-rail).
+<!-- /UNRELEASED:v1.2.0 -->
 
 | Setting | Default | Description |
 | --- | --- | --- |
@@ -89,9 +97,9 @@ These settings default to the corresponding `[probe]` or Z stepper values when o
 | `samples_result` | `probe:samples_result` | Sampling result method. For `[probe]`, Klipper documents `median` and `average`. In `[z_calibration]`, `none` may also be used to inherit the probe setting. |
 | `speed` | `50` | XY move speed in mm/s. |
 | `lift_speed` | `probe:lift_speed` | Z lift speed between samples and safe moves. |
-| `probing_speed` | `stepper_z:homing_speed` | Fast probing speed used when `probing_first_fast` is enabled. |
-| `probing_second_speed` | `stepper_z:second_homing_speed` | Slower speed used for recorded samples. |
-| `probing_retract_dist` | `stepper_z:homing_retract_dist` | Retract distance before the next sample. If sensorless Z homing uses `homing_retract_dist: 0`, set this to a value greater than zero. |
+| `probing_speed` | Z rail `homing_speed` | Fast probing speed used when `probing_first_fast` is enabled. |
+| `probing_second_speed` | Z rail `second_homing_speed` | Slower speed used for recorded samples. |
+| `probing_retract_dist` | Z rail `homing_retract_dist` | Retract distance before the next sample. If sensorless Z homing uses `homing_retract_dist: 0`, set this to a value greater than zero. |
 | `probing_first_fast` | `false` | When `true`, performs a faster first probe to reach the surface, then records samples with `probing_second_speed`. |
 
 ## G-Code Hooks
@@ -105,6 +113,10 @@ These settings default to the corresponding `[probe]` or Z stepper values when o
 | `error_gcode` | Optional G-code run when `CALIBRATE_Z` raises an error. Receives the error text as `params.ERROR`. Typical uses include sounding a buzzer or sending a notification. |
 
 These hooks are used by `CALIBRATE_Z`. They are not used by `PROBE_Z_ACCURACY` or `CALCULATE_SWITCH_OFFSET`.
+
+<!-- UNRELEASED:v1.2.0 -->
+> **Unreleased in v1.2.0:** `offset_gcode` and `error_gcode` must not be configured with an empty value. An empty hook is a configuration error instead of a hook that silently does nothing. Hook parameters are passed as a single line, so a multi-line error text in `params.ERROR` no longer splits the generated G-code into several commands.
+<!-- /UNRELEASED:v1.2.0 -->
 
 These values use Klipper command template syntax. They can contain a macro call such as `ATTACH_PROBE` or `DOCK_PROBE`.
 

@@ -19,6 +19,7 @@
   - [CALIBRATE_Z](https://github.com/protoloft/klipper_z_calibration/wiki/How-To-Use-It#calibrate_z)
   - [PROBE_Z_ACCURACY](https://github.com/protoloft/klipper_z_calibration/wiki/How-To-Use-It#probe_z_accuracy)
   - [CALCULATE_SWITCH_OFFSET](https://github.com/protoloft/klipper_z_calibration/wiki/How-To-Use-It#calculate_switch_offset)
+  - [Status Reference](https://github.com/protoloft/klipper_z_calibration/wiki/How-To-Use-It#status-reference)
 - [Testing and Tuning](https://github.com/protoloft/klipper_z_calibration/wiki/How-To-Test-It)
 - [Known Limitations](https://github.com/protoloft/klipper_z_calibration/wiki/Known-Limitations)
 - [Troubleshooting](https://github.com/protoloft/klipper_z_calibration/wiki/Troubleshooting)
