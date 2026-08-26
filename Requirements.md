@@ -33,6 +33,17 @@ Unsupported probe/endstop setups:
 - Beacon-style probes.
 - Other non-dockable or virtual probe implementations.
 - Virtual Z endstops for the Z calibration endstop.
+- Kinematics without a Z rail endstop, such as delta printers.
+
+## Kinematics
+
+The plugin measures with the physical Z endstop that the Z rail registers with Klipper. That works with the classic kinematics which build the Z axis from a `[stepper_z]` section, for example `cartesian`, `corexy`, `corexz`, and `hybrid_corexz`.
+
+<!-- UNRELEASED:v1.2.0 -->
+> **Unreleased in v1.2.0:** Klipper's `generic_cartesian` kinematics is supported as well. It builds the Z axis from a `[carriage]` section instead of `[stepper_z]`, so the plugin asks the kinematics for the Z carriage and uses the endstop of its rail. Earlier releases could not find that endstop, see [issue #169](https://github.com/protoloft/klipper_z_calibration/issues/169). `generic_cartesian` exists only in current Klipper; Kalico does not ship it.
+<!-- /UNRELEASED:v1.2.0 -->
+
+Delta kinematics is not supported. A delta homes its towers through `[stepper_a]`, `[stepper_b]`, and `[stepper_c]`, so there is no Z rail endstop that the nozzle can trigger.
 
 ## Klipper Setup
 

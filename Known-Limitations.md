@@ -26,6 +26,24 @@ The plugin requires a physical Z endstop triggered by the nozzle. A virtual prob
 
 See [Requirements](https://github.com/protoloft/klipper_z_calibration/wiki/Requirements) before installing.
 
+## Supported Kinematics
+
+The calibration endstop must be registered by the rail that homes Z. Classic kinematics do that through `[stepper_z]`. Delta kinematics has no such rail, so it is not supported.
+
+With several Z steppers, the plugin measures with the endstop of the Z rail itself. Extra endstops of `stepper_z1`, `stepper_z2`, and so on are used by Klipper for homing, not by this plugin.
+
+<!-- UNRELEASED:v1.2.0 -->
+> **Unreleased in v1.2.0:** Under Klipper's `generic_cartesian`, the plugin uses the primary endstop of the Z carriage rail. An `[extra_carriage]` on the Z axis registers a further endstop that the plugin does not use, even when that section is named `z`.
+<!-- /UNRELEASED:v1.2.0 -->
+
+## Z Homing Settings Come From the Z Rail
+
+`probing_speed`, `probing_second_speed`, `probing_retract_dist`, and `position_min` default to the homing settings of the Z rail, read when Klipper homes.
+
+<!-- UNRELEASED:v1.2.0 -->
+> **Unreleased in v1.2.0:** These defaults now come from the rail that registered the calibration endstop. Up to v1.1.3 they came from the first homed rail whose steppers reported the Z axis, which `corexz` and `hybrid_corexz` X rails also do. Because `G28` homes X first and the settings latch on the first match, such printers probed with the X homing speed down to the X `position_min` unless the options were configured explicitly. Configured values were never affected.
+<!-- /UNRELEASED:v1.2.0 -->
+
 ## Dockable Contact Probe Required
 
 The plugin is intended for dockable contact probes such as Klicky-style probes.
@@ -70,7 +88,7 @@ Adaptive mesh macros can change the mesh area and zero reference position at run
 
 ## Removed Configuration Options
 
-Current refactored releases no longer support these old plugin configuration options:
+From v1.2.0 on, these old plugin configuration options are no longer supported:
 
 - Use `offset_margins` instead of `max_deviation`.
 - Use `safe_z_height` instead of `clearance`.
