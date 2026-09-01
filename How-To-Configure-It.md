@@ -33,6 +33,38 @@ The probe Z offset does not need to be the final calibrated value, but it must b
 
 > **Warning:** The Z `position_endstop` value, `stepper_z:position_endstop` in classic kinematics, does not need to be exact for this plugin, but it should still be safe. By default, the plugin only changes the G-code Z offset, and the nozzle can still be moved beyond that offset.
 
+## Calibration Endstop
+
+<!-- UNRELEASED:v1.2.0 -->
+> **Unreleased in v1.2.0:** `endstop_pin` is new in v1.2.0 and is only available from the testing branch.
+<!-- /UNRELEASED:v1.2.0 -->
+
+By default the plugin measures with the endstop that the Z rail registered, which is `[stepper_z] endstop_pin` in classic kinematics. Nothing has to be configured for that.
+
+Configure `endstop_pin` only if the probe homes Z:
+
+```text
+[stepper_z]
+endstop_pin: probe:z_virtual_endstop
+
+[z_calibration]
+endstop_pin:          <pin of the Z switch the nozzle triggers>
+```
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| `endstop_pin` | Not set | Pin of the Z switch the nozzle triggers, when that switch is not the endstop of any stepper. Accepts the usual `^` and `!` prefixes. |
+
+With this option the plugin creates its own endstop on that pin and attaches the Z steppers to it, so `CALIBRATE_Z` can probe against a switch Klipper otherwise knows nothing about. The endstop appears in `QUERY_ENDSTOPS` as `z_calibration`.
+
+The switch still has to be physical and triggered by the nozzle. Only the Z *homing* endstop may be the virtual probe pin.
+
+The homing settings still come from the rail that homes Z, so `probing_speed`, `probing_second_speed`, `probing_retract_dist`, and `position_min` keep their usual defaults.
+
+> **Warning:** The order of `CALIBRATE_Z` changes in this setup. `G28 Z` needs the probe attached, while `CALIBRATE_Z` probes the nozzle first without it. Attach the probe before homing, undock it in `start_gcode`, and dock it again in `before_switch_gcode`. See [Usage: Probe Attach and Dock](https://github.com/protoloft/klipper_z_calibration/wiki/How-To-Use-It#probe-attach-and-dock).
+
+The same pin may already be used by another section, for example a toolchanger `[tools_calibrate]`. Klipper allows that, but it keeps the pin settings of whichever section it read first, so a `^` or `!` written here is ignored when the other section claimed the pin without it. Configure the polarity identically in both sections.
+
 ## Minimal Configuration
 
 A minimal starting configuration looks like this:
@@ -83,7 +115,7 @@ See [Configuration Examples](https://github.com/protoloft/klipper_z_calibration/
 
 ## Probing Settings
 
-These settings default to the corresponding `[probe]` or Z rail values when omitted. The Z rail is the rail that homes Z with the calibration endstop, which is `[stepper_z]` in classic kinematics. Its homing settings are read when Klipper homes the axis.
+These settings default to the corresponding `[probe]` or Z rail values when omitted. The Z rail is the rail that homes Z, which is `[stepper_z]` in classic kinematics. Its homing settings are read when Klipper homes the axis.
 
 <!-- UNRELEASED:v1.2.0 -->
 > **Unreleased in v1.2.0:** Under `generic_cartesian`, these values come from the rail of the Z `[carriage]`. The plugin also identifies the Z rail by the calibration endstop instead of by the axis its steppers report, which changes the defaults on `corexz` and `hybrid_corexz`. See [Known Limitations](https://github.com/protoloft/klipper_z_calibration/wiki/Known-Limitations#z-homing-settings-come-from-the-z-rail).

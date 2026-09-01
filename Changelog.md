@@ -10,6 +10,8 @@ Action-needed notes in this changelog are historical. They apply when upgrading 
 > **Note:** This version is not released yet. It is available from the `testing/z-calibration-refactor` branch for testing. Pages in this wiki mark its newest changes with *Unreleased in v1.2.0*.
 <!-- /UNRELEASED:v1.2.0 -->
 
+- Add an optional `endstop_pin` to `[z_calibration]`. It names the pin of a Z switch that is not the endstop of any stepper, so the dockable probe can stay the Z homing endstop via `probe:z_virtual_endstop` while `CALIBRATE_Z` still measures against the switch. The probe must then be attached for `G28 Z` and docked before nozzle probing.
+- Refuse to start when no Z stepper is attached to the calibration endstop. Such an endstop cannot stop a probing move, so the nozzle would be driven into the bed.
 - Find the Z endstop under Klipper's `generic_cartesian` kinematics, which builds the Z axis from a `[carriage]` section instead of `[stepper_z]` ([issue #169](https://github.com/protoloft/klipper_z_calibration/issues/169)).
 - Take the Z homing settings from the rail that registered the calibration endstop. On `corexz` and `hybrid_corexz`, the X rail answered for Z before, so probing used the X homing speed and the X `position_min` unless the options were configured explicitly.
 - List the registered endstop names when no Z endstop is found.

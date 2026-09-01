@@ -15,7 +15,7 @@ These errors are reported while Klipper loads the configuration, before any comm
 | `Klipper compatibility check failed for z_calibration: <topic>` | A live Klipper or Kalico object does not have the shape the plugin expects. This usually means an unsupported probe type is configured, or the firmware changed an API. Report the message together with the firmware version and the probe section. |
 
 <!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** The missing-endstop error now also lists the endstops Klipper did register, which shows under which name your Z endstop actually appears. An empty `offset_gcode:` or `error_gcode:` is reported as `<option> in z_calibration cannot be blank` instead of being accepted as a hook that does nothing.
+> **Unreleased in v1.2.0:** The missing-endstop error now also lists the endstops Klipper did register, which shows under which name your Z endstop actually appears. Both endstop errors have a second fix in v1.2.0: if the probe homes Z, configure `endstop_pin` in `[z_calibration]` with the pin of the switch the nozzle triggers, see [Configuration: Calibration Endstop](https://github.com/protoloft/klipper_z_calibration/wiki/How-To-Configure-It#calibration-endstop). A new startup error, `Klipper compatibility check failed for z_calibration: z_endstop_steppers`, means no Z stepper is attached to the calibration endstop; the plugin refuses to probe then, because such an endstop cannot stop the move. An empty `offset_gcode:` or `error_gcode:` is reported as `<option> in z_calibration cannot be blank` instead of being accepted as a hook that does nothing.
 <!-- /UNRELEASED:v1.2.0 -->
 
 ## Errors While Running a Command

@@ -37,6 +37,31 @@ before_switch_gcode:  ATTACH_PROBE
 end_gcode:            DOCK_PROBE
 ```
 
+## Probe as Z Endstop
+
+<!-- UNRELEASED:v1.2.0 -->
+> **Unreleased in v1.2.0:** This example needs `endstop_pin`, which is new in v1.2.0 and is only available from the testing branch.
+<!-- /UNRELEASED:v1.2.0 -->
+
+Use `endstop_pin` when the dockable probe homes Z and the switch the nozzle triggers is not an endstop of any stepper.
+
+```text
+[stepper_z]
+endstop_pin: probe:z_virtual_endstop
+
+[z_calibration]
+endstop_pin:          <pin of the Z switch the nozzle triggers>
+nozzle_xy_position:   <X,Y position where the nozzle touches the switch>
+switch_xy_offsets:    <X,Y offset from nozzle position to probe switch body>
+bed_xy_position:      <X,Y bed position to probe>
+switch_offset:        <positive switch trigger offset>
+start_gcode:          DOCK_PROBE
+before_switch_gcode:  ATTACH_PROBE
+end_gcode:            DOCK_PROBE
+```
+
+The probe has to be attached for `G28 Z`, so it is docked in `start_gcode` before the nozzle is probed and attached again in `before_switch_gcode`. `nozzle_xy_position` is required here, because `[safe_z_home]` positions the probe over the bed, not the nozzle over the switch.
+
 ## Bed Mesh Zero Reference
 
 For new bed mesh configurations, prefer `zero_reference_position`. If `bed_xy_position` is omitted, `CALIBRATE_Z` uses this mesh position.

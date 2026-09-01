@@ -22,13 +22,17 @@ Normal Moonraker updates do not rerun the installer, so existing `[update_manage
 
 ## Physical Z Endstop Required
 
-The plugin requires a physical Z endstop triggered by the nozzle. A virtual probe pin is not supported as the Z endstop.
+The plugin requires a physical switch triggered by the nozzle. A virtual probe pin cannot take its place, because the nozzle has to close a real contact.
+
+<!-- UNRELEASED:v1.2.0 -->
+> **Unreleased in v1.2.0:** That switch no longer has to be the endstop that homes Z. With `endstop_pin` configured in `[z_calibration]`, the probe may home Z through `probe:z_virtual_endstop` while the plugin measures against its own endstop on the named pin. Without `endstop_pin`, a virtual Z endstop is still rejected at startup.
+<!-- /UNRELEASED:v1.2.0 -->
 
 See [Requirements](https://github.com/protoloft/klipper_z_calibration/wiki/Requirements) before installing.
 
 ## Supported Kinematics
 
-The calibration endstop must be registered by the rail that homes Z. Classic kinematics do that through `[stepper_z]`. Delta kinematics has no such rail, so it is not supported.
+By default the calibration endstop must be registered by the rail that homes Z. Classic kinematics do that through `[stepper_z]`. Delta kinematics has no such rail, so it is not supported.
 
 With several Z steppers, the plugin measures with the endstop of the Z rail itself. Extra endstops of `stepper_z1`, `stepper_z2`, and so on are used by Klipper for homing, not by this plugin.
 
@@ -39,6 +43,10 @@ With several Z steppers, the plugin measures with the endstop of the Z rail itse
 ## Z Homing Settings Come From the Z Rail
 
 `probing_speed`, `probing_second_speed`, `probing_retract_dist`, and `position_min` default to the homing settings of the Z rail, read when Klipper homes.
+
+<!-- UNRELEASED:v1.2.0 -->
+> **Unreleased in v1.2.0:** This holds with `endstop_pin` as well. The rail is identified by the endstop that homes Z, which still exists when that endstop is the probe's virtual one, so the defaults latch as usual and no extra option becomes mandatory.
+<!-- /UNRELEASED:v1.2.0 -->
 
 <!-- UNRELEASED:v1.2.0 -->
 > **Unreleased in v1.2.0:** These defaults now come from the rail that registered the calibration endstop. Up to v1.1.3 they came from the first homed rail whose steppers reported the Z axis, which `corexz` and `hybrid_corexz` X rails also do. Because `G28` homes X first and the settings latch on the first match, such printers probed with the X homing speed down to the X `position_min` unless the options were configured explicitly. Configured values were never affected.

@@ -26,7 +26,7 @@ If calibration behaves unexpectedly, check [Known Limitations](https://github.co
 
 ## Quick Setup Checklist
 
-- Hardware uses a physical nozzle-contact Z endstop.
+- Hardware uses a physical nozzle-contact Z switch.
 - Magnetic probe attaches, docks, and triggers reliably.
 - Normal homing works.
 - QGL, Z tilt, or the equivalent leveling routine works if the printer uses one.

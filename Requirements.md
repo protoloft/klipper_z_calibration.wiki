@@ -9,9 +9,13 @@ The plugin requires both of these Z references:
 - A physical Z endstop that is triggered by the tip of the nozzle, similar to the standard Voron V1/V2 endstop.
 - A magnetic switch-based probe mounted on the printhead, such as [Annex Quickdraw Probe](https://github.com/Annex-Engineering/Quickdraw_Probe) or [Klicky Probe](https://github.com/jlas1/Klicky-Probe).
 
-> **Warning:** A virtual probe pin cannot be used as the Z endstop for this plugin.
+> **Warning:** A virtual probe pin cannot take the place of the switch the nozzle triggers. The nozzle has to close a real contact.
 
-The printer does not need to be a Voron, but it must use this style of nozzle-contact Z endstop.
+<!-- UNRELEASED:v1.2.0 -->
+> **Unreleased in v1.2.0:** The switch the nozzle triggers must still be a physical one, but it no longer has to be the endstop that homes Z. If the probe homes Z through `probe:z_virtual_endstop`, name the switch pin with `endstop_pin` in `[z_calibration]` and the plugin sets up its own endstop on it. See [Configuration: Calibration Endstop](https://github.com/protoloft/klipper_z_calibration/wiki/How-To-Configure-It#calibration-endstop).
+<!-- /UNRELEASED:v1.2.0 -->
+
+The printer does not need to be a Voron, but it must use this style of nozzle-contact Z switch.
 
 ## Firmware
 
@@ -37,7 +41,7 @@ Unsupported probe/endstop setups:
 
 ## Kinematics
 
-The plugin measures with the physical Z endstop that the Z rail registers with Klipper. That works with the classic kinematics which build the Z axis from a `[stepper_z]` section, for example `cartesian`, `corexy`, `corexz`, and `hybrid_corexz`.
+By default the plugin measures with the physical Z endstop that the Z rail registers with Klipper. That works with the classic kinematics which build the Z axis from a `[stepper_z]` section, for example `cartesian`, `corexy`, `corexz`, and `hybrid_corexz`.
 
 <!-- UNRELEASED:v1.2.0 -->
 > **Unreleased in v1.2.0:** Klipper's `generic_cartesian` kinematics is supported as well. It builds the Z axis from a `[carriage]` section instead of `[stepper_z]`, so the plugin asks the kinematics for the Z carriage and uses the endstop of its rail. Earlier releases could not find that endstop, see [issue #169](https://github.com/protoloft/klipper_z_calibration/issues/169). `generic_cartesian` exists only in current Klipper; Kalico does not ship it.
@@ -49,7 +53,7 @@ Delta kinematics is not supported. A delta homes its towers through `[stepper_a]
 
 Before configuring `[z_calibration]`, make sure the normal printer setup is already reliable:
 
-- Z homing works with the physical Z endstop.
+- Z homing works, either with the physical Z endstop or with the probe.
 - The magnetic probe attaches, docks, and triggers correctly.
 - Quad gantry leveling, Z tilt, or any similar leveling routine already works if your printer uses one.
 - The probe is configured as a normally closed contact. This lets macros detect whether the probe is attached or released, and lets the plugin stop before probing if the probe is not attached.
