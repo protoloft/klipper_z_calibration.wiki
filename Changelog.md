@@ -10,43 +10,32 @@ Action-needed notes in this changelog are historical. They apply when upgrading 
 > **Note:** This version is not released yet. It is available from the `testing/z-calibration-refactor` branch for testing. Pages in this wiki mark its newest changes with *Unreleased in v1.2.0*.
 <!-- /UNRELEASED:v1.2.0 -->
 
-- Do not fall back to `[safe_z_home]` for the nozzle position when `endstop_pin` is configured. The probe homes Z in that setup, so `home_xy_position` is a position over the bed and probing for the calibration switch there would drive the nozzle into the bed. `nozzle_xy_position` or the `NOZZLE_POSITION` parameter is now required.
-- Retract by `probing_retract_dist` after bed probing on Klipper, so `end_gcode` starts from the same height as on Kalico. The two probing paths ended at different heights before.
-- Retract between the fast bed probe and the recorded samples when `probing_first_fast` is enabled. Without it the slow probe started on the trigger point of the fast one and either failed with "Probe triggered prior to movement" or repeated the fast result. Klipper only; Kalico probes the bed through a path that already retracts.
-- Accept every Klipper pin modifier on `endstop_pin`. A `~` prefix was not stripped before the pin was shared, so Klipper rejected it with "Invalid pin description" at startup.
-- Run `end_gcode` when `start_gcode` fails. An attach macro that aborts halfway is now followed by the dock macro, the way a failure later in the run already was.
-- Report the calibration error instead of the `end_gcode` error when both fail. The docking attempt still runs and its failure is logged to `klippy.log`.
-- Read the Z rail settings from the kinematics at startup instead of waiting for a homing event, and decide "is Z homed" solely from Klipper's `homed_axes` status. Klipper homes a `probe:z_virtual_endstop` Z through a probe session since 2026-05 and no longer fires `homing:home_rails_end` for it, so `CALIBRATE_Z` refused with `must home axes first` on current Klipper although Z was homed. Kalico and Klipper v0.13.0 were not affected.
-- Install without Moonraker. A missing `moonraker.conf` skips the update manager section instead of stopping the installer; a path given with `-m` still has to exist.
-- Recognize `channel = stable` as well as `channel: stable` in an existing updater section. Moonraker accepts both, and the missing case appended a duplicate option that stopped Moonraker.
-- Do not restart Klipper when `install.sh -u` found nothing to uninstall.
-- Match systemd unit names exactly in the installer, continue with a notice when a service restart fails - multi-instance setups often have no plain `moonraker` unit - and uninstall without a reachable Klipper service.
-- Warn when uninstalling leaves a plugin file behind that belongs to a moved or renamed checkout, instead of reporting a clean tree.
-- Print the usage and exit successfully on `install.sh -h`.
-- Reject `nan` and `inf` for every numeric option, not only for positions. Klipper's own bounds let `inf` through.
-- Use the primary Z endstop when more than one registered name matches.
-- Pass the nested MCU endstop to the legacy probing move when Klipper wraps the probe endstop (#177).
-- Name the probe `z_offset` in the position endstop suggestion when the probe homes Z, and name no option at all when a routed per-tool probe does not report the homing reference as its own `z_offset`.
-- Add an optional `endstop_pin` to `[z_calibration]`. It names the pin of a Z switch that is not the endstop of any stepper, so the dockable probe can stay the Z homing endstop via `probe:z_virtual_endstop` while `CALIBRATE_Z` still measures against the switch. The probe must then be attached for `G28 Z`, so it is attached before homing rather than in `start_gcode`; it can stay attached for the whole calibration.
-- Refuse to start when no Z stepper is attached to the calibration endstop. Such an endstop cannot stop a probing move, so the nozzle would be driven into the bed.
-- Find the Z endstop under Klipper's `generic_cartesian` kinematics, which builds the Z axis from a `[carriage]` section instead of `[stepper_z]` ([issue #169](https://github.com/protoloft/klipper_z_calibration/issues/169)).
-- Take the Z homing settings from the rail that registered the calibration endstop. On `corexz` and `hybrid_corexz`, the X rail answered for Z before, so probing used the X homing speed and the X `position_min` unless the options were configured explicitly.
-- List the registered endstop names when no Z endstop is found.
-- Warn in `klippy.log` when `safe_z_height` falls back to 20 mm.
-- Reject an empty `offset_gcode` or `error_gcode` instead of accepting a hook that silently does nothing.
-- Pass G-code hook parameters as a single line, so a multi-line error text no longer splits the generated G-code.
-- Name `BED_POSITION` instead of `NOZZLE_POSITION` in the error about a missing bed position.
-- Keep older `moonraker.conf` backups instead of overwriting them, and stop the installer with a clear message when all backup slots are in use.
-- Stop the installer with exit status `1` instead of `exit -1`, which the shell reported as `255`.
-- Add Klipper/Kalico compatibility helpers.
-- Support Kalico installs through `klippy/plugins`.
-- Load helper modules from the repository checkout through the linked `z_calibration.py` path.
-- Add Moonraker update manager `channel: stable` for new installer-created sections.
-- Keep existing explicit Moonraker update channels (`stable`, `beta`, or `dev`) unchanged.
-- Allow rerunning `install.sh` to add `channel: stable` to an existing `[update_manager z_calibration]` section that has no channel.
-- Add `offset_gcode` for applying the calculated offset through a custom G-code template. The main use case is multiple-toolhead or toolchanger systems that need printer-specific offset handling instead of the built-in `SET_GCODE_OFFSET` path.
-- Add `error_gcode` for reacting to `CALIBRATE_Z` failures through a custom G-code template, for example by sounding an internal buzzer or sending a notification.
-- Remove support for old `[z_calibration]` options `max_deviation` and `clearance`.
+New:
+
+- Optional `endstop_pin` in `[z_calibration]`: names the pin of a Z switch that is no stepper's endstop, so a dockable probe can stay the Z homing endstop via `probe:z_virtual_endstop` while `CALIBRATE_Z` still measures against the switch. The probe must then be attached for `G28 Z` and can stay attached for the whole calibration. In this mode `[safe_z_home]` is no longer a nozzle position fallback - its position is over the bed, and probing there would drive the nozzle into the bed - so `nozzle_xy_position` or the `NOZZLE_POSITION` parameter is required, and the position endstop suggestion names the probe `z_offset` (or nothing for routed per-tool probes).
+- `offset_gcode` applies the calculated offset through a custom G-code template instead of the built-in `SET_GCODE_OFFSET` path, mainly for multi-toolhead and toolchanger systems.
+- `error_gcode` reacts to `CALIBRATE_Z` failures, for example with a buzzer or a notification.
+
+Calibration and safety fixes:
+
+- Support current Klipper's probe-session Z homing: the Z rail settings are read from the kinematics at startup and "is Z homed" comes solely from Klipper's `homed_axes` status. On Klipper builds newer than 2026-05, `CALIBRATE_Z` refused with `must home axes first` although Z was homed through the probe; Kalico and Klipper v0.13.0 were not affected.
+- Refuse to start when no Z stepper is attached to the calibration endstop - such an endstop cannot stop a probing move, and the nozzle would be driven into the bed.
+- Take the Z homing settings from the rail that registered the Z endstop. On `corexz` and `hybrid_corexz` the X rail answered before, so probing used the X homing speed and the X `position_min` unless configured explicitly.
+- Retract after bed probing on Klipper, and between the fast bed probe and the samples when `probing_first_fast` is enabled, so both firmwares end at the same height and the slow probe never starts on a still-pressed probe.
+- Harden error handling and validation: `end_gcode` runs when `start_gcode` fails, a failing `end_gcode` no longer hides the calibration error, `nan`/`inf` are rejected for every numeric option, blank `offset_gcode`/`error_gcode` hooks are rejected, hook parameters stay a single line, and diagnostics improved (registered endstop names are listed when no Z endstop is found, a `safe_z_height` fallback to 20 mm is logged).
+
+Compatibility:
+
+- Klipper's `generic_cartesian` kinematics ([issue #169](https://github.com/protoloft/klipper_z_calibration/issues/169)), wrapped probe endstops on new Klipper (#177), every pin modifier on `endstop_pin`, the primary Z endstop when several registered names match, and Kalico installs through `klippy/plugins`. Helper modules load from the repository checkout through the linked `z_calibration.py`, so the clone has to stay in place.
+
+Installer and Moonraker:
+
+- Moonraker is now optional, new updater sections get `channel: stable`, and rerunning `install.sh` migrates an existing no-channel section (`channel:` and `channel =` forms; explicit channels stay untouched). `moonraker.conf` backups are kept instead of overwritten.
+- More robust runs: exact systemd unit matching, a failed service restart is reported instead of aborting the install, `-u` works without a reachable Klipper service, warns about files a moved checkout left behind, and skips the restart when nothing was uninstalled; `-h` prints the usage and exits successfully, and error paths use exit status `1`.
+
+Removed:
+
+- The old `max_deviation` and `clearance` options.
 
 Action needed:
 
