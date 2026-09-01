@@ -63,7 +63,7 @@ The homing settings still come from the rail that homes Z, so `probing_speed`, `
 
 > **Warning:** The order of `CALIBRATE_Z` changes in this setup. `G28 Z` needs the probe attached, while `CALIBRATE_Z` probes the nozzle first without it. Attach the probe before homing, undock it in `start_gcode`, and dock it again in `before_switch_gcode`. See [Usage: Probe Attach and Dock](https://github.com/protoloft/klipper_z_calibration/wiki/How-To-Use-It#probe-attach-and-dock).
 
-The same pin may already be used by another section, for example a toolchanger `[tools_calibrate]`. Klipper allows that, but it keeps the pin settings of whichever section it read first, so a `^` or `!` written here is ignored when the other section claimed the pin without it. Configure the polarity identically in both sections.
+The same pin may already be used by another section, for example a toolchanger `[tools_calibrate]` or `[axiscope]`. Klipper allows that and gives each section its own endstop, but the pin settings come from whichever section it read first. A `^` or `!` written in the section it read second is ignored, in either direction: an `endstop_pin` without `!` that is read first also drops the `!` of the other section. Configure the polarity identically in both sections.
 
 ## Minimal Configuration
 

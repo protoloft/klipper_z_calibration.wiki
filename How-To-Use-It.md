@@ -191,6 +191,8 @@ When the calculated offset is larger than `0.2` mm, `CALIBRATE_Z` also prints a 
 
 With `endstop_pin` configured in `[z_calibration]`, the suggestion names the probe `z_offset` instead. Klipper takes the Z `position_endstop` from the probe when the probe homes Z, so there is no `stepper_z:position_endstop` to change in that setup. The number and the arithmetic are the same.
 
+If the probe does not report that value as its own `z_offset`, no option is named at all and only the deviation is reported. Toolchangers that route several tool probes through one probe object behave that way, because the reference then belongs to the active tool and not to a single configured offset.
+
 <!-- UNRELEASED:v1.2.0 -->
 > **Unreleased in v1.2.0:** The probe `z_offset` wording is new in v1.2.0 and is only available from the testing branch.
 <!-- /UNRELEASED:v1.2.0 -->
