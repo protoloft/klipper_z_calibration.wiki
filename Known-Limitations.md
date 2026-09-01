@@ -24,32 +24,36 @@ Normal Moonraker updates do not rerun the installer, so existing `[update_manage
 
 The plugin requires a physical switch triggered by the nozzle. A virtual probe pin cannot take its place, because the nozzle has to close a real contact.
 
+That switch does not have to be the endstop that homes Z. With `endstop_pin` configured in `[z_calibration]`, the probe may home Z through `probe:z_virtual_endstop` while the plugin measures against its own endstop on the named pin. Without `endstop_pin`, a virtual Z endstop is rejected at startup.
+
 <!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** That switch no longer has to be the endstop that homes Z. With `endstop_pin` configured in `[z_calibration]`, the probe may home Z through `probe:z_virtual_endstop` while the plugin measures against its own endstop on the named pin. Without `endstop_pin`, a virtual Z endstop is still rejected at startup.
+> **Unreleased in v1.2.0:** `endstop_pin` is new in v1.2.0 and is only available from the testing branch.
 <!-- /UNRELEASED:v1.2.0 -->
 
 See [Requirements](https://github.com/protoloft/klipper_z_calibration/wiki/Requirements) before installing.
 
 ## Supported Kinematics
 
-By default the calibration endstop must be registered by the rail that homes Z. Classic kinematics do that through `[stepper_z]`. Delta kinematics has no such rail, so it is not supported.
+Unless `endstop_pin` is configured, the calibration endstop must be registered by the rail that homes Z. Classic kinematics do that through `[stepper_z]`. Delta kinematics has no such rail, so it is not supported.
 
 With several Z steppers, the plugin measures with the endstop of the Z rail itself. Extra endstops of `stepper_z1`, `stepper_z2`, and so on are used by Klipper for homing, not by this plugin.
 
+Under Klipper's `generic_cartesian`, the plugin uses the primary endstop of the Z carriage rail. An `[extra_carriage]` on the Z axis registers a further endstop that the plugin does not use, even when that section is named `z`.
+
 <!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** Under Klipper's `generic_cartesian`, the plugin uses the primary endstop of the Z carriage rail. An `[extra_carriage]` on the Z axis registers a further endstop that the plugin does not use, even when that section is named `z`.
+> **Unreleased in v1.2.0:** `generic_cartesian` support and `endstop_pin` are new in v1.2.0 and are only available from the testing branch.
 <!-- /UNRELEASED:v1.2.0 -->
 
 ## Z Homing Settings Come From the Z Rail
 
 `probing_speed`, `probing_second_speed`, `probing_retract_dist`, and `position_min` default to the homing settings of the Z rail, read when Klipper homes.
 
-<!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** This holds with `endstop_pin` as well. The rail is identified by the endstop that homes Z, which still exists when that endstop is the probe's virtual one, so the defaults latch as usual and no extra option becomes mandatory.
-<!-- /UNRELEASED:v1.2.0 -->
+The Z rail is the one that registered the endstop homing Z. That rail exists in every supported setup, including one where the probe homes Z through `probe:z_virtual_endstop`, so these defaults latch as usual and `endstop_pin` makes no extra option mandatory.
+
+Up to v1.1.3 the defaults came from the first homed rail whose steppers reported the Z axis, which `corexz` and `hybrid_corexz` X rails also do. Because `G28` homes X first and the settings latch on the first match, such printers probed with the X homing speed down to the X `position_min` unless the options were configured explicitly. Configured values were never affected.
 
 <!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** These defaults now come from the rail that registered the calibration endstop. Up to v1.1.3 they came from the first homed rail whose steppers reported the Z axis, which `corexz` and `hybrid_corexz` X rails also do. Because `G28` homes X first and the settings latch on the first match, such printers probed with the X homing speed down to the X `position_min` unless the options were configured explicitly. Configured values were never affected.
+> **Unreleased in v1.2.0:** The rail is identified by its endstop from v1.2.0 on, which is only available from the testing branch. On earlier releases the `corexz` and `hybrid_corexz` behavior described above still applies.
 <!-- /UNRELEASED:v1.2.0 -->
 
 ## Dockable Contact Probe Required

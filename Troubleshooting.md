@@ -8,14 +8,16 @@ These errors are reported while Klipper loads the configuration, before any comm
 
 | Message | Cause and fix |
 | --- | --- |
-| `No z-endstop found for z_calibration` | Klipper has no endstop registered under a Z rail name. Check that the Z rail has a physical `endstop_pin`, and see [Requirements: Kinematics](https://github.com/protoloft/klipper_z_calibration/wiki/Requirements#kinematics) for the supported kinematics. |
-| `A virtual endstop for z is not supported for z_calibration` | The Z rail uses `probe:z_virtual_endstop`. This plugin needs a separate physical endstop that the nozzle triggers. |
+| `No z-endstop found for z_calibration` | Klipper has no endstop registered under a Z rail name. The message lists the endstops Klipper did register, which shows under which name your Z endstop actually appears. Check that the Z rail has a physical `endstop_pin`, or configure `endstop_pin` in `[z_calibration]` if the probe homes Z. See [Requirements: Kinematics](https://github.com/protoloft/klipper_z_calibration/wiki/Requirements#kinematics). |
+| `A virtual endstop for z is not supported for z_calibration` | The Z rail uses `probe:z_virtual_endstop` and `[z_calibration]` has no `endstop_pin`. Either home Z from a physical endstop, or name the pin of the switch the nozzle triggers with `endstop_pin`. See [Configuration: Calibration Endstop](https://github.com/protoloft/klipper_z_calibration/wiki/How-To-Configure-It#calibration-endstop). |
 | `A probe is needed for z_calibration` | No `[probe]` section is configured. The dockable probe must be set up before the plugin can load. |
 | `Unable to parse <option> in z_calibration` | A position option is not a valid `x,y` pair of finite numbers. |
+| `<option> in z_calibration cannot be blank` | `offset_gcode:` or `error_gcode:` is configured with an empty value. Remove the option or give it G-code. |
+| `Klipper compatibility check failed for z_calibration: z_endstop_steppers` | No Z stepper is attached to the calibration endstop. Such an endstop cannot stop a probing move, so the plugin refuses to start rather than drive the nozzle into the bed. |
 | `Klipper compatibility check failed for z_calibration: <topic>` | A live Klipper or Kalico object does not have the shape the plugin expects. This usually means an unsupported probe type is configured, or the firmware changed an API. Report the message together with the firmware version and the probe section. |
 
 <!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** The missing-endstop error now also lists the endstops Klipper did register, which shows under which name your Z endstop actually appears. Both endstop errors have a second fix in v1.2.0: if the probe homes Z, configure `endstop_pin` in `[z_calibration]` with the pin of the switch the nozzle triggers, see [Configuration: Calibration Endstop](https://github.com/protoloft/klipper_z_calibration/wiki/How-To-Configure-It#calibration-endstop). A new startup error, `Klipper compatibility check failed for z_calibration: z_endstop_steppers`, means no Z stepper is attached to the calibration endstop; the plugin refuses to probe then, because such an endstop cannot stop the move. An empty `offset_gcode:` or `error_gcode:` is reported as `<option> in z_calibration cannot be blank` instead of being accepted as a hook that does nothing.
+> **Unreleased in v1.2.0:** The registered endstop names in the missing-endstop message, the `endstop_pin` fix for both endstop errors, the blank-hook error, and the `z_endstop_steppers` check are new in v1.2.0 and are only available from the testing branch.
 <!-- /UNRELEASED:v1.2.0 -->
 
 ## Errors While Running a Command
@@ -68,8 +70,10 @@ Check the Z endstop, the endstop rod, and the position where the switch body tou
 
 The installer writes a backup of `moonraker.conf` before it changes the update manager section, and it never overwrites an existing backup.
 
+Backups go to `moonraker.conf.bak`, then `moonraker.conf.bak.001`, `.002`, and so on. When all 20 slots are in use, the installer stops with `all 20 backup slots are in use` and changes nothing. Remove or archive the old backup files, then run the installer again.
+
 <!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** Backups go to `moonraker.conf.bak`, then `moonraker.conf.bak.001`, `.002`, and so on. When all 20 slots are in use, the installer stops with `all 20 backup slots are in use` and changes nothing. Remove or archive the old backup files, then run the installer again.
+> **Unreleased in v1.2.0:** Numbered backup slots and this error are new in v1.2.0 and are only available from the testing branch.
 <!-- /UNRELEASED:v1.2.0 -->
 
 ## Adaptive Mesh Results Look Wrong

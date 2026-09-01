@@ -63,28 +63,32 @@ gcode:
     M117
 ```
 
+### When the Probe Homes Z
+
+If the probe homes Z through `probe:z_virtual_endstop` and the switch is configured with `endstop_pin` in `[z_calibration]`, the order inverts. `G28 Z` needs the probe **attached**, while `CALIBRATE_Z` probes the nozzle first **without** it. Attach the probe before homing, undock it in `start_gcode`, and dock it again in `before_switch_gcode`:
+
+```gcode
+[gcode_macro CALIBRATE_Z]
+rename_existing: BASE_CALIBRATE_Z
+gcode:
+    ATTACH_PROBE
+    G28
+    M117 Z-Calibration..
+    BASE_CALIBRATE_Z
+    M117
+```
+
+```text
+[z_calibration]
+start_gcode:          DETACH_PROBE
+before_switch_gcode:  ATTACH_PROBE
+end_gcode:            DETACH_PROBE
+```
+
+The wrapper macro above passes no positions; add the `NOZZLE_POSITION`, `SWITCH_POSITION`, `BED_POSITION`, and `SWITCH_OFFSET` parameters the same way as in the example before it if you need them.
+
 <!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** If the probe homes Z through `probe:z_virtual_endstop` and the switch is configured with `endstop_pin` in `[z_calibration]`, the order inverts. `G28 Z` needs the probe **attached**, while `CALIBRATE_Z` probes the nozzle first **without** it. Attach the probe before homing, undock it in `start_gcode`, and dock it again in `before_switch_gcode`:
->
-> ```gcode
-> [gcode_macro CALIBRATE_Z]
-> rename_existing: BASE_CALIBRATE_Z
-> gcode:
->     ATTACH_PROBE
->     G28
->     M117 Z-Calibration..
->     BASE_CALIBRATE_Z
->     M117
-> ```
->
-> ```text
-> [z_calibration]
-> start_gcode:          DETACH_PROBE
-> before_switch_gcode:  ATTACH_PROBE
-> end_gcode:            DETACH_PROBE
-> ```
->
-> The wrapper macro above passes no positions; add the `NOZZLE_POSITION`, `SWITCH_POSITION`, `BED_POSITION`, and `SWITCH_OFFSET` parameters the same way as in the example before it if you need them.
+> **Unreleased in v1.2.0:** `endstop_pin` is new in v1.2.0 and is only available from the testing branch. Earlier releases cannot calibrate when the probe homes Z.
 <!-- /UNRELEASED:v1.2.0 -->
 
 ## Print Start Order
@@ -185,8 +189,10 @@ If you only want to calibrate when there is no successful calibration in the cur
 
 When the calculated offset is larger than `0.2` mm, `CALIBRATE_Z` also prints a possible new Z `position_endstop` value, which is `stepper_z:position_endstop` in classic kinematics.
 
+With `endstop_pin` configured in `[z_calibration]`, the suggestion names the probe `z_offset` instead. Klipper takes the Z `position_endstop` from the probe when the probe homes Z, so there is no `stepper_z:position_endstop` to change in that setup. The number and the arithmetic are the same.
+
 <!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** With `endstop_pin` configured in `[z_calibration]`, the suggestion names the probe `z_offset` instead. Klipper takes the Z `position_endstop` from the probe when the probe homes Z, so there is no `stepper_z:position_endstop` to change in that setup. The number and the arithmetic are the same.
+> **Unreleased in v1.2.0:** The probe `z_offset` wording is new in v1.2.0 and is only available from the testing branch.
 <!-- /UNRELEASED:v1.2.0 -->
 
 Use this only as a reference. Verify the printer mechanically and with slow moves before changing the configuration.

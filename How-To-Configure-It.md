@@ -107,18 +107,24 @@ See [Configuration Examples](https://github.com/protoloft/klipper_z_calibration/
 
 `offset_margins` must be either one numeric value or a `min,max` pair. A `min,max` pair must contain exactly two values, and the minimum must not be greater than the maximum.
 
+When `safe_z_height` falls back to 20 mm because the configured or derived value is below 3 mm, the plugin writes a warning to `klippy.log`.
+
+All positions and offsets must be finite numbers; `nan` and `inf` are rejected while the configuration is read.
+
 <!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** When `safe_z_height` falls back to 20 mm because the configured or derived value is below 3 mm, the plugin writes a warning to `klippy.log`. All positions and offsets must be finite numbers; `nan` and `inf` are rejected while the configuration is read.
+> **Unreleased in v1.2.0:** The fallback warning and the rejection of `nan` and `inf` are new in v1.2.0 and are only available from the testing branch.
 <!-- /UNRELEASED:v1.2.0 -->
 
 > **Warning:** From version 1.2.0, the implementation no longer supports `max_deviation` or `clearance`. Remove them from `[z_calibration]`; use `offset_margins` and `safe_z_height` instead.
 
 ## Probing Settings
 
-These settings default to the corresponding `[probe]` or Z rail values when omitted. The Z rail is the rail that homes Z, which is `[stepper_z]` in classic kinematics. Its homing settings are read when Klipper homes the axis.
+These settings default to the corresponding `[probe]` or Z rail values when omitted. The Z rail is the rail that homes Z, which is `[stepper_z]` in classic kinematics and the rail of the Z `[carriage]` under `generic_cartesian`. Its homing settings are read when Klipper homes the axis.
+
+The plugin identifies that rail by the endstop it registered, not by the axis its steppers report. See [Known Limitations](https://github.com/protoloft/klipper_z_calibration/wiki/Known-Limitations#z-homing-settings-come-from-the-z-rail).
 
 <!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** Under `generic_cartesian`, these values come from the rail of the Z `[carriage]`. The plugin also identifies the Z rail by the calibration endstop instead of by the axis its steppers report, which changes the defaults on `corexz` and `hybrid_corexz`. See [Known Limitations](https://github.com/protoloft/klipper_z_calibration/wiki/Known-Limitations#z-homing-settings-come-from-the-z-rail).
+> **Unreleased in v1.2.0:** Identifying the rail by its endstop is new in v1.2.0 and is only available from the testing branch. It changes the defaults on `corexz` and `hybrid_corexz`, where the X rail answered for Z before.
 <!-- /UNRELEASED:v1.2.0 -->
 
 | Setting | Default | Description |
@@ -146,8 +152,12 @@ These settings default to the corresponding `[probe]` or Z rail values when omit
 
 These hooks are used by `CALIBRATE_Z`. They are not used by `PROBE_Z_ACCURACY` or `CALCULATE_SWITCH_OFFSET`.
 
+`offset_gcode` and `error_gcode` must not be configured with an empty value. An empty hook is a configuration error instead of a hook that silently does nothing.
+
+Hook parameters are passed as a single line, so a multi-line error text in `params.ERROR` does not split the generated G-code into several commands.
+
 <!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** `offset_gcode` and `error_gcode` must not be configured with an empty value. An empty hook is a configuration error instead of a hook that silently does nothing. Hook parameters are passed as a single line, so a multi-line error text in `params.ERROR` no longer splits the generated G-code into several commands.
+> **Unreleased in v1.2.0:** Rejecting an empty hook and passing hook parameters as a single line are new in v1.2.0 and are only available from the testing branch.
 <!-- /UNRELEASED:v1.2.0 -->
 
 These values use Klipper command template syntax. They can contain a macro call such as `ATTACH_PROBE` or `DOCK_PROBE`.

@@ -34,8 +34,10 @@ Only `z_calibration.py` is linked into Klipper or Kalico. Supporting Python modu
 
 It is safe to run the installer multiple times.
 
+When a check fails, the installer stops with exit status `1`.
+
 <!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** When a check fails, the installer stops with exit status `1`. Earlier versions used `exit -1`, which the shell reported as `255`.
+> **Unreleased in v1.2.0:** The exit status is `1` from v1.2.0 on, which is only available from the testing branch. Earlier versions used `exit -1`, which the shell reported as `255`.
 <!-- /UNRELEASED:v1.2.0 -->
 
 ## Custom Paths
@@ -107,10 +109,10 @@ It also assumes the plugin file is linked into Klipper or Kalico. See [Manual In
 
 The installer preserves existing explicit `stable`, `beta`, or `dev` channels. New installer-created sections use `channel: stable`.
 
-Before changing `moonraker.conf`, the installer writes a backup next to it.
+Before changing `moonraker.conf`, the installer writes a backup next to it. The backup goes to `moonraker.conf.bak` on the first changing run and to `moonraker.conf.bak.001`, `.002`, and so on afterwards, so an earlier backup is never overwritten. After 20 slots the installer stops and asks you to remove the old backups.
 
 <!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** The backup goes to `moonraker.conf.bak` on the first changing run and to `moonraker.conf.bak.001`, `.002`, and so on afterwards, so an earlier backup is never overwritten. After 20 slots the installer stops and asks you to remove the old backups.
+> **Unreleased in v1.2.0:** Keeping earlier backups is new in v1.2.0 and is only available from the testing branch. Earlier versions overwrote `moonraker.conf.bak`.
 <!-- /UNRELEASED:v1.2.0 -->
 
 If an existing `[update_manager z_calibration]` section has no `channel`, rerunning `install.sh` adds `channel: stable`.
