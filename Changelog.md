@@ -16,6 +16,7 @@ Action-needed notes in this changelog are historical. They apply when upgrading 
 - Accept every Klipper pin modifier on `endstop_pin`. A `~` prefix was not stripped before the pin was shared, so Klipper rejected it with "Invalid pin description" at startup.
 - Run `end_gcode` when `start_gcode` fails. An attach macro that aborts halfway is now followed by the dock macro, the way a failure later in the run already was.
 - Report the calibration error instead of the `end_gcode` error when both fail. The docking attempt still runs and its failure is logged to `klippy.log`.
+- Read the Z rail settings from the kinematics at startup instead of waiting for a homing event, and decide "is Z homed" solely from Klipper's `homed_axes` status. Klipper homes a `probe:z_virtual_endstop` Z through a probe session since 2026-05 and no longer fires `homing:home_rails_end` for it, so `CALIBRATE_Z` refused with `must home axes first` on current Klipper although Z was homed. Kalico and Klipper v0.13.0 were not affected.
 - Install without Moonraker. A missing `moonraker.conf` skips the update manager section instead of stopping the installer; a path given with `-m` still has to exist.
 - Recognize `channel = stable` as well as `channel: stable` in an existing updater section. Moonraker accepts both, and the missing case appended a duplicate option that stopped Moonraker.
 - Do not restart Klipper when `install.sh -u` found nothing to uninstall.

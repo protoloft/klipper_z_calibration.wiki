@@ -24,7 +24,8 @@ These errors are reported while Klipper loads the configuration, before any comm
 
 | Message | Cause and fix |
 | --- | --- |
-| `must home axes first` | Z is not homed, or the plugin has not seen a Z homing yet in this session. Run `G28` before `CALIBRATE_Z`. |
+| `must home axes first` | Klipper does not report Z as homed. Run `G28` before `CALIBRATE_Z`. |
+| `the z rail settings are unknown!` | The plugin could not read the Z rail's homing settings from the kinematics or a homing event. Configure `probing_speed`, `probing_second_speed`, `probing_retract_dist`, and `position_min` explicitly, or report the kinematics as an issue. |
 | `probe switch not closed - probe not attached?` | See [The Probe Is Reported as Not Attached](#the-probe-is-reported-as-not-attached). |
 | `probe samples exceed tolerance` | The samples at one position differ by more than `samples_tolerance` and the retries are used up. Check for nozzle ooze, a loose probe, or a sticking endstop pin, and see [Ooze Mitigation](https://github.com/protoloft/klipper_z_calibration/wiki/Ooze-Mitigation). |
 | `offset ... is outside the configured range` | The calculated offset left `offset_margins`. See [The Offset Is Large or Outside the Margins](#the-offset-is-large-or-outside-the-margins). |
