@@ -148,7 +148,7 @@ The plugin identifies that rail by the endstop it registered, not by the axis it
 | `probing_speed` | Z rail `homing_speed` | Fast probing speed used when `probing_first_fast` is enabled. |
 | `probing_second_speed` | Z rail `second_homing_speed` | Slower speed used for recorded samples. |
 | `probing_retract_dist` | Z rail `homing_retract_dist` | Retract distance before the next sample. If sensorless Z homing uses `homing_retract_dist: 0`, set this to a value greater than zero. |
-| `probing_first_fast` | `false` | When `true`, performs a faster first probe to reach the surface, then records samples with `probing_second_speed`. |
+| `probing_first_fast` | `false` | When `true`, performs a faster first probe to reach the surface, retracts by `probing_retract_dist`, then records samples with `probing_second_speed`. |
 
 ## G-Code Hooks
 
@@ -200,8 +200,6 @@ See [Configuration Examples](https://github.com/protoloft/klipper_z_calibration/
 <!-- UNRELEASED:v1.2.0 -->
 > **Unreleased in v1.2.0:** Running `end_gcode` after a failed `start_gcode` is new in v1.2.0 and is only available from the testing branch. Earlier releases skipped it and left the probe attached.
 <!-- /UNRELEASED:v1.2.0 -->
-
-> **Warning:** `end_gcode` starts where bed probing ended, which is the trigger height above the print surface. The plugin does not lift after the last bed sample. A dock macro has to raise Z itself before it moves in X or Y.
 
 ## Bed Mesh
 

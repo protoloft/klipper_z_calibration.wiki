@@ -11,6 +11,7 @@ Action-needed notes in this changelog are historical. They apply when upgrading 
 <!-- /UNRELEASED:v1.2.0 -->
 
 - Do not fall back to `[safe_z_home]` for the nozzle position when `endstop_pin` is configured. The probe homes Z in that setup, so `home_xy_position` is a position over the bed and probing for the calibration switch there would drive the nozzle into the bed. `nozzle_xy_position` or the `NOZZLE_POSITION` parameter is now required.
+- Retract between the fast bed probe and the recorded samples when `probing_first_fast` is enabled. Without it the slow probe started on the trigger point of the fast one and either failed with "Probe triggered prior to movement" or repeated the fast result. Klipper only; Kalico probes the bed through a path that already retracts.
 - Accept every Klipper pin modifier on `endstop_pin`. A `~` prefix was not stripped before the pin was shared, so Klipper rejected it with "Invalid pin description" at startup.
 - Run `end_gcode` when `start_gcode` fails. An attach macro that aborts halfway is now followed by the dock macro, the way a failure later in the run already was.
 - Install without Moonraker. A missing `moonraker.conf` skips the update manager section instead of stopping the installer; a path given with `-m` still has to exist.
