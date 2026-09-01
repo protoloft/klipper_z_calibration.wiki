@@ -13,6 +13,7 @@
   - [Switch Offset](https://github.com/protoloft/klipper_z_calibration/wiki/How-To-Configure-It#switch-offset)
 - [Configuration Examples](https://github.com/protoloft/klipper_z_calibration/wiki/Configuration-Examples)
   - [Probe as Z Endstop](https://github.com/protoloft/klipper_z_calibration/wiki/Configuration-Examples#probe-as-z-endstop)
+  - [Toolchanger Z Offsets](https://github.com/protoloft/klipper_z_calibration/wiki/Configuration-Examples#toolchanger-with-per-tool-z-offsets)
   - [Custom offset_gcode](https://github.com/protoloft/klipper_z_calibration/wiki/Configuration-Examples#custom-offset_gcode)
   - [error_gcode Buzzer](https://github.com/protoloft/klipper_z_calibration/wiki/Configuration-Examples#error_gcode-buzzer)
   - [Kinematic offset_gcode](https://github.com/protoloft/klipper_z_calibration/wiki/Configuration-Examples#kinematic-position-offset_gcode)

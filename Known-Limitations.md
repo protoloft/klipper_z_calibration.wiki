@@ -74,6 +74,16 @@ Without `offset_gcode`, `CALIBRATE_Z` applies the result with `SET_GCODE_OFFSET`
 
 > **Warning:** With the default offset path, do not wrap `CALIBRATE_Z` in `SAVE_GCODE_STATE` and `RESTORE_GCODE_STATE`; the calibrated offset will be lost when the state is restored.
 
+The same applies to running `CALIBRATE_Z` from inside a tool change hook. A toolchanger saves the G-code offset when the change starts and restores it when the change ends, so a result calculated in between is discarded. Call `CALIBRATE_Z` after the tool change has finished.
+
+## Positions Are Toolhead Coordinates
+
+`nozzle_xy_position`, `switch_xy_position`, `bed_xy_position`, and the `NOZZLE_POSITION`, `SWITCH_POSITION`, and `BED_POSITION` parameters are moved with `manual_move`, which applies neither the G-code offset nor a toolchanger's per-tool transform.
+
+On a single-toolhead printer that makes no difference. On a toolchanger it does: the same toolhead coordinate places the nozzle of a different tool somewhere else, so the configured positions are valid for one tool. Run `CALIBRATE_Z` with that tool, or pass the positions as command parameters.
+
+Position options of other plugins are often G-code coordinates instead. The numbers match only while the active tool has no G-code X/Y offsets.
+
 ## Custom offset_gcode Scope
 
 When `offset_gcode` is configured, the plugin does not call the built-in `SET_GCODE_OFFSET` path. The hook receives the calculated correction as `params.Z` and must apply the complete correction itself.

@@ -147,7 +147,7 @@ The plugin identifies that rail by the endstop it registered, not by the axis it
 | `start_gcode` | G-code run before each `CALIBRATE_Z` command. Commonly used to attach the probe. |
 | `before_switch_gcode` | G-code run during `CALIBRATE_Z`, after nozzle probing and before probing with the magnetic probe. Useful when the probe should be attached only after nozzle probing. |
 | `end_gcode` | G-code run after each `CALIBRATE_Z` command. Commonly used to dock the probe. |
-| `offset_gcode` | Optional G-code run instead of the built-in `SET_GCODE_OFFSET` application path. Receives the calculated offset as `params.Z`. The main use case is multiple-toolhead or toolchanger systems that need custom offset handling. |
+| `offset_gcode` | Optional G-code run instead of the built-in `SET_GCODE_OFFSET` application path. Receives the calculated offset as `params.Z`. Use it when the correction has to go somewhere other than Klipper's G-code offset. A toolchanger does not need it by itself; see [Custom Offset Hook](https://github.com/protoloft/klipper_z_calibration/wiki/How-To-Use-It#custom-offset-hook). |
 | `error_gcode` | Optional G-code run when `CALIBRATE_Z` raises an error. Receives the error text as `params.ERROR`. Typical uses include sounding a buzzer or sending a notification. |
 
 These hooks are used by `CALIBRATE_Z`. They are not used by `PROBE_Z_ACCURACY` or `CALCULATE_SWITCH_OFFSET`.

@@ -131,7 +131,9 @@ This adjusts the calibrated G-code offset. It does not reset it.
 
 ## Custom Offset Hook
 
-Use `offset_gcode` when the calculated Z correction must be applied by custom G-code instead of the built-in `SET_GCODE_OFFSET` path. Its main use case is multiple-toolhead or toolchanger systems where each toolhead may need custom offset handling.
+Use `offset_gcode` when the calculated Z correction must be applied by custom G-code instead of the built-in `SET_GCODE_OFFSET` path, for example on a machine that tracks its own kinematic position.
+
+A toolchanger does not need it by itself. `klipper-toolchanger` applies the per-tool `gcode_z_offset` as its own move transform on top of Klipper's G-code offset, and a tool change saves the G-code offset and restores it afterwards, so the two add up and the built-in path already works. See [Toolchanger With Per-Tool Z Offsets](https://github.com/protoloft/klipper_z_calibration/wiki/Configuration-Examples#toolchanger-with-per-tool-z-offsets).
 
 The hook receives:
 

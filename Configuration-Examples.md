@@ -62,6 +62,52 @@ end_gcode:            DOCK_PROBE
 
 The probe has to be attached for `G28 Z`, so it is docked in `start_gcode` before the nozzle is probed and attached again in `before_switch_gcode`. `nozzle_xy_position` is required here, because `[safe_z_home]` positions the probe over the bed, not the nozzle over the switch.
 
+## Toolchanger With Per-Tool Z Offsets
+
+A toolchanger has two independent Z corrections: the absolute distance from the nozzle to the print surface, and the difference between the tools. `CALIBRATE_Z` measures the first one for a reference tool. A per-tool calibration such as [Axiscope](https://github.com/nic335/Axiscope) or `[tools_calibrate]` measures the second one by touching the same Z switch with every nozzle.
+
+They do not conflict, because the two results live in separate layers that add up:
+
+```text
+nozzle Z = toolhead Z
+         + G-code offset            <- CALIBRATE_Z
+         + gcode_z_offset of the active tool
+```
+
+`klipper-toolchanger` applies the per-tool offset as its own move transform, not through `SET_GCODE_OFFSET`, and a tool change saves the G-code offset and restores it afterwards. So use the built-in offset path and do not route the result into the per-tool offset with `offset_gcode`; those offsets belong to the per-tool calibration.
+
+Both can share the pin of the Z switch. Klipper gives each section its own endstop, but the polarity comes from whichever section it reads first, so write it identically in both:
+
+```text
+[axiscope]
+pin: !PG15
+zswitch_x_pos: <X position of the Z switch>
+zswitch_y_pos: <Y position of the Z switch>
+zswitch_z_pos: <Z position of the Z switch plus clearance>
+
+[z_calibration]
+endstop_pin:          !PG15
+nozzle_xy_position:   <X,Y position where the nozzle touches the Z switch>
+switch_xy_offsets:    <X,Y offset from nozzle position to probe switch body>
+bed_xy_position:      <X,Y bed position to probe>
+switch_offset:        <positive switch trigger offset>
+start_gcode:          DOCK_PROBE
+before_switch_gcode:  ATTACH_PROBE
+end_gcode:            DOCK_PROBE
+```
+
+`endstop_pin` is only needed when the probe homes Z through `probe:z_virtual_endstop`, which is what a per-tool probe setup does. With a physical Z endstop, leave it out.
+
+Run the per-tool calibration once after mechanical changes, and `CALIBRATE_Z` from `PRINT_START` with the reference tool active.
+
+> **Warning:** `nozzle_xy_position` is a toolhead coordinate, while `zswitch_x_pos` and `zswitch_y_pos` are G-code coordinates. The numbers are the same only while the active tool has no G-code X/Y offsets, which is the case for the reference tool. See [Known Limitations](https://github.com/protoloft/klipper_z_calibration/wiki/Known-Limitations#positions-are-toolhead-coordinates).
+
+> **Note:** This combination has not been verified on a printer.
+
+<!-- UNRELEASED:v1.2.0 -->
+> **Unreleased in v1.2.0:** `endstop_pin` is new in v1.2.0 and is only available from the testing branch. Everything else in this section applies to earlier releases as well.
+<!-- /UNRELEASED:v1.2.0 -->
+
 ## Bed Mesh Zero Reference
 
 For new bed mesh configurations, prefer `zero_reference_position`. If `bed_xy_position` is omitted, `CALIBRATE_Z` uses this mesh position.
