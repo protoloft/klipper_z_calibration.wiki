@@ -2,7 +2,7 @@
 
 Release notes for `klipper_z_calibration`.
 
-Action-needed notes in this changelog are historical. They apply when upgrading from the listed version, not as current setup instructions.
+Action-needed notes in this changelog are historical. They apply when upgrading from the listed version, not as current setup instructions. Release dates are the GitHub release publish dates, which can differ from the tag creation dates by a day or two.
 
 ## v1.2.0 (Unreleased: testing/z-calibration-refactor)
 
@@ -15,11 +15,17 @@ Action-needed notes in this changelog are historical. They apply when upgrading 
 - Retract between the fast bed probe and the recorded samples when `probing_first_fast` is enabled. Without it the slow probe started on the trigger point of the fast one and either failed with "Probe triggered prior to movement" or repeated the fast result. Klipper only; Kalico probes the bed through a path that already retracts.
 - Accept every Klipper pin modifier on `endstop_pin`. A `~` prefix was not stripped before the pin was shared, so Klipper rejected it with "Invalid pin description" at startup.
 - Run `end_gcode` when `start_gcode` fails. An attach macro that aborts halfway is now followed by the dock macro, the way a failure later in the run already was.
+- Report the calibration error instead of the `end_gcode` error when both fail. The docking attempt still runs and its failure is logged to `klippy.log`.
 - Install without Moonraker. A missing `moonraker.conf` skips the update manager section instead of stopping the installer; a path given with `-m` still has to exist.
 - Recognize `channel = stable` as well as `channel: stable` in an existing updater section. Moonraker accepts both, and the missing case appended a duplicate option that stopped Moonraker.
 - Do not restart Klipper when `install.sh -u` found nothing to uninstall.
+- Match systemd unit names exactly in the installer, continue with a notice when a service restart fails - multi-instance setups often have no plain `moonraker` unit - and uninstall without a reachable Klipper service.
+- Warn when uninstalling leaves a plugin file behind that belongs to a moved or renamed checkout, instead of reporting a clean tree.
+- Print the usage and exit successfully on `install.sh -h`.
 - Reject `nan` and `inf` for every numeric option, not only for positions. Klipper's own bounds let `inf` through.
 - Use the primary Z endstop when more than one registered name matches.
+- Pass the nested MCU endstop to the legacy probing move when Klipper wraps the probe endstop (#177).
+- Name the probe `z_offset` in the position endstop suggestion when the probe homes Z, and name no option at all when a routed per-tool probe does not report the homing reference as its own `z_offset`.
 - Add an optional `endstop_pin` to `[z_calibration]`. It names the pin of a Z switch that is not the endstop of any stepper, so the dockable probe can stay the Z homing endstop via `probe:z_virtual_endstop` while `CALIBRATE_Z` still measures against the switch. The probe must then be attached for `G28 Z`, so it is attached before homing rather than in `start_gcode`; it can stay attached for the whole calibration.
 - Refuse to start when no Z stepper is attached to the calibration endstop. Such an endstop cannot stop a probing move, so the nozzle would be driven into the bed.
 - Find the Z endstop under Klipper's `generic_cartesian` kinematics, which builds the Z axis from a `[carriage]` section instead of `[stepper_z]` ([issue #169](https://github.com/protoloft/klipper_z_calibration/issues/169)).

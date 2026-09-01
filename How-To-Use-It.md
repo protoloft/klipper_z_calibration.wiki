@@ -34,6 +34,8 @@ When a position can be provided in more than one place, the plugin uses this ord
 | 2 | `nozzle_xy_position` | `switch_xy_position` | `bed_xy_position` |
 | 3 | `home_xy_position` from `[safe_z_home]` | `switch_xy_offsets` added to nozzle position | `zero_reference_position` from `[bed_mesh]` |
 
+With `endstop_pin` configured, priority 3 does not apply to the nozzle position: `[safe_z_home]` then positions the probe over the bed, so `CALIBRATE_Z` reports an error instead of falling back to it. See [Calibration Endstop](How-To-Configure-It#calibration-endstop).
+
 A position can be omitted from configuration when it will always be provided as a command parameter.
 
 ## Probe Attach and Dock

@@ -20,8 +20,12 @@ The installer:
 - Adds this repository to Moonraker's update manager if the section is not already present, and skips that step when no `moonraker.conf` is found.
 - Adds `channel: stable` to new Moonraker update manager sections and to existing no-channel sections when the installer is rerun.
 - Backs up `moonraker.conf` before it changes the update manager section.
-- Restarts Moonraker when it adds the update manager section.
+- Restarts Moonraker whenever it changed the update manager section - also when a rerun only added `channel: stable` to an existing section.
 - Restarts Klipper or the configured Klipper service instances.
+
+<!-- UNRELEASED:v1.2.0 -->
+> **Unreleased in v1.2.0:** A failed service restart no longer stops the installer; it reports the failure and asks for a manual restart. Uninstalling with `-u` also no longer requires a reachable Klipper service, and a plugin file left behind by a moved checkout is reported instead of silently kept.
+<!-- /UNRELEASED:v1.2.0 -->
 
 Only `z_calibration.py` is linked into Klipper or Kalico. Supporting Python modules are loaded from this repository checkout through the symlink target, so keep the cloned repository in place.
 
@@ -116,7 +120,7 @@ git clone https://github.com/protoloft/klipper_z_calibration.git
 
 It also assumes the plugin file is linked into Klipper or Kalico. See [Manual Installation](#manual-installation) for the correct link target.
 
-The installer preserves existing explicit `stable`, `beta`, or `dev` channels. New installer-created sections use `channel: stable`.
+The installer preserves any existing explicit `channel` value. New installer-created sections use `channel: stable`.
 
 Before changing `moonraker.conf`, the installer writes a backup next to it. The backup goes to `moonraker.conf.bak` on the first changing run and to `moonraker.conf.bak.001`, `.002`, and so on afterwards, so an earlier backup is never overwritten. After 20 slots the installer stops and asks you to remove the old backups.
 
