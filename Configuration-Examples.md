@@ -71,9 +71,9 @@ A toolchanger has two independent Z corrections: the absolute distance from the 
 They do not conflict, because the two results live in separate layers that add up:
 
 ```text
-nozzle Z = toolhead Z
-         + G-code offset            <- CALIBRATE_Z
-         + gcode_z_offset of the active tool
+toolhead Z = G-code Z
+           + G-code offset                       <- CALIBRATE_Z
+           + gcode_z_offset of the active tool   <- per-tool calibration
 ```
 
 `klipper-toolchanger` applies the per-tool offset as its own move transform, not through `SET_GCODE_OFFSET`, and a tool change saves the G-code offset and restores it afterwards. So use the built-in offset path and do not route the result into the per-tool offset with `offset_gcode`; those offsets belong to the per-tool calibration.
@@ -100,7 +100,7 @@ The probe homes Z here too, so attach it before `G28` and leave it attached thro
 
 `endstop_pin` is only needed when the probe homes Z through `probe:z_virtual_endstop`, which is what a per-tool probe setup does. With a physical Z endstop, leave it out.
 
-Run the per-tool calibration once after mechanical changes, and `CALIBRATE_Z` from `PRINT_START` with the reference tool active.
+Run the per-tool calibration once after mechanical changes, and `CALIBRATE_Z` from `PRINT_START` with the reference tool active. The reference tool is the tool whose per-tool offsets are zero. `CALIBRATE_Z` measures the nozzle that touches the switch, so with another tool the result already contains that tool's Z delta, and the toolchanger transform adds it again.
 
 > **Warning:** `nozzle_xy_position` is a toolhead coordinate, while `zswitch_x_pos` and `zswitch_y_pos` are G-code coordinates. The numbers are the same only while the active tool has no G-code X/Y offsets, which is the case for the reference tool. See [Known Limitations](https://github.com/protoloft/klipper_z_calibration/wiki/Known-Limitations#positions-are-toolhead-coordinates).
 

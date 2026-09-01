@@ -22,6 +22,7 @@ Calibration and safety fixes:
 - Refuse to start when no Z stepper is attached to the calibration endstop - such an endstop cannot stop a probing move, and the nozzle would be driven into the bed.
 - Take the Z homing settings from the rail that registered the Z endstop. On `corexz` and `hybrid_corexz` the X rail answered before, so probing used the X homing speed and the X `position_min` unless configured explicitly.
 - Retract after bed probing on Klipper, and between the fast bed probe and the samples when `probing_first_fast` is enabled, so both firmwares end at the same height and the slow probe never starts on a still-pressed probe.
+- Warn when `CALIBRATE_Z` or `PROBE_Z_ACCURACY` runs with a `[toolchanger]` tool that has per-tool offsets. The positions are toolhead coordinates and the result is the absolute correction for the nozzle that touched the switch, which the toolchanger transform shifts by the tool offsets again.
 - Harden error handling and validation: `end_gcode` runs when `start_gcode` fails, a failing `end_gcode` no longer hides the calibration error, `nan`/`inf` are rejected for every numeric option, blank `offset_gcode`/`error_gcode` hooks are rejected, hook parameters stay a single line, and diagnostics improved (registered endstop names are listed when no Z endstop is found, a `safe_z_height` fallback to 20 mm is logged).
 
 Compatibility:

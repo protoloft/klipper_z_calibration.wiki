@@ -86,7 +86,13 @@ The same applies to running `CALIBRATE_Z` from inside a tool change hook. A tool
 
 `nozzle_xy_position`, `switch_xy_position`, `bed_xy_position`, and the `NOZZLE_POSITION`, `SWITCH_POSITION`, and `BED_POSITION` parameters are moved with `manual_move`, which applies neither the G-code offset nor a toolchanger's per-tool transform.
 
-On a single-toolhead printer that makes no difference. On a toolchanger it does: the same toolhead coordinate places the nozzle of a different tool somewhere else, so the configured positions are valid for one tool. Run `CALIBRATE_Z` with that tool, or pass the positions as command parameters.
+On a single-toolhead printer that makes no difference. On a toolchanger it does: the same toolhead coordinate places the nozzle of a different tool somewhere else, so the configured positions are valid for one tool. Run `CALIBRATE_Z` with the reference tool, the tool whose per-tool offsets are zero. Passing shifted positions as command parameters corrects only X and Y: the result is the absolute correction for the nozzle that touched the switch, and the toolchanger adds that tool's `gcode_z_offset` on top of it again.
+
+`CALIBRATE_Z` and `PROBE_Z_ACCURACY` report a warning when the active `[toolchanger]` tool has non-zero offsets. The command still runs.
+
+<!-- UNRELEASED:v1.2.0 -->
+> **Unreleased in v1.2.0:** The toolchanger warning is new in v1.2.0 and is only available from the testing branch.
+<!-- /UNRELEASED:v1.2.0 -->
 
 Position options of other plugins are often G-code coordinates instead. The numbers match only while the active tool has no G-code X/Y offsets.
 
