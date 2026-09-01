@@ -59,6 +59,12 @@ With this option the plugin creates its own endstop on that pin and attaches the
 
 The switch still has to be physical and triggered by the nozzle. Only the Z *homing* endstop may be the virtual probe pin.
 
+`nozzle_xy_position` is required in this setup, or the position has to be passed as `NOZZLE_POSITION` to every `CALIBRATE_Z`. The plugin does not fall back to `[safe_z_home]` here: with the probe homing Z, `home_xy_position` is a position over the bed picked for the probe, and probing for the calibration switch there would drive the nozzle into the bed.
+
+<!-- UNRELEASED:v1.2.0 -->
+> **Unreleased in v1.2.0:** `endstop_pin` and this behavior are new in v1.2.0 and are only available from the testing branch.
+<!-- /UNRELEASED:v1.2.0 -->
+
 The homing settings still come from the rail that homes Z, so `probing_speed`, `probing_second_speed`, `probing_retract_dist`, and `position_min` keep their usual defaults.
 
 > **Warning:** The order of `CALIBRATE_Z` changes in this setup. `G28 Z` needs the probe attached, while `CALIBRATE_Z` probes the nozzle first without it. Attach the probe before homing, undock it in `start_gcode`, and dock it again in `before_switch_gcode`. See [Usage: Probe Attach and Dock](https://github.com/protoloft/klipper_z_calibration/wiki/How-To-Use-It#probe-attach-and-dock).

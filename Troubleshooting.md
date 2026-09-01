@@ -29,7 +29,7 @@ These errors are reported while Klipper loads the configuration, before any comm
 | `probe samples exceed tolerance` | The samples at one position differ by more than `samples_tolerance` and the retries are used up. Check for nozzle ooze, a loose probe, or a sticking endstop pin, and see [Ooze Mitigation](https://github.com/protoloft/klipper_z_calibration/wiki/Ooze-Mitigation). |
 | `offset ... is outside the configured range` | The calculated offset left `offset_margins`. See [The Offset Is Large or Outside the Margins](#the-offset-is-large-or-outside-the-margins). |
 | `cannot find a bed position!` | Configure `bed_xy_position`, configure the mesh `zero_reference_position`, or pass `BED_POSITION` to `CALIBRATE_Z`. |
-| `cannot find a nozzle position!` | Configure `nozzle_xy_position`, configure `[safe_z_home]`, or pass `NOZZLE_POSITION` to `CALIBRATE_Z`. |
+| `cannot find a nozzle position!` | Configure `nozzle_xy_position`, configure `[safe_z_home]`, or pass `NOZZLE_POSITION` to `CALIBRATE_Z`. With `endstop_pin` configured, `[safe_z_home]` is not a source: it positions the probe over the bed, not the nozzle over the switch. |
 | `cannot find a switch position!` | Configure `switch_xy_position` or `switch_xy_offsets`, or pass `SWITCH_POSITION` to `CALIBRATE_Z`. |
 | `cannot find a switch offset!` | Configure `switch_offset`, or pass `SWITCH_OFFSET` to the command. |
 | `unable to parse <parameter>` | A position parameter is not a valid `x,y` pair of finite numbers. |
