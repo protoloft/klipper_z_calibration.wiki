@@ -53,7 +53,7 @@ endstop_pin:          <pin of the Z switch the nozzle triggers>
 
 | Setting | Default | Description |
 | --- | --- | --- |
-| `endstop_pin` | Not set | Pin of the Z switch the nozzle triggers, when that switch is not the endstop of any stepper. Accepts the usual `^` and `!` prefixes. |
+| `endstop_pin` | Not set | Pin of the Z switch the nozzle triggers, when that switch is not the endstop of any stepper. Accepts the usual `^`, `~`, and `!` prefixes. |
 
 With this option the plugin creates its own endstop on that pin and attaches the Z steppers to it, so `CALIBRATE_Z` can probe against a switch Klipper otherwise knows nothing about. The endstop appears in `QUERY_ENDSTOPS` as `z_calibration`.
 
@@ -63,7 +63,9 @@ The homing settings still come from the rail that homes Z, so `probing_speed`, `
 
 > **Warning:** The order of `CALIBRATE_Z` changes in this setup. `G28 Z` needs the probe attached, while `CALIBRATE_Z` probes the nozzle first without it. Attach the probe before homing, undock it in `start_gcode`, and dock it again in `before_switch_gcode`. See [Usage: Probe Attach and Dock](https://github.com/protoloft/klipper_z_calibration/wiki/How-To-Use-It#probe-attach-and-dock).
 
-The same pin may already be used by another section, for example a toolchanger `[tools_calibrate]` or `[axiscope]`. Klipper allows that and gives each section its own endstop, but the pin settings come from whichever section it read first. A `^` or `!` written in the section it read second is ignored, in either direction: an `endstop_pin` without `!` that is read first also drops the `!` of the other section. Configure the polarity identically in both sections.
+To share the pin, the plugin permits multiple uses of it. That also switches off Klipper's own "pin used multiple times" error for this pin, so a typo naming a pin that something else already owns is no longer reported. Check the pin name against your wiring.
+
+The same pin may already be used by another section, for example a toolchanger `[tools_calibrate]` or `[axiscope]`. Klipper allows that and gives each section its own endstop, but the pin settings come from whichever section it read first. A `^`, `~`, or `!` written in the section it read second is ignored, in either direction: an `endstop_pin` without `!` that is read first also drops the `!` of the other section. Configure the polarity identically in both sections.
 
 ## Minimal Configuration
 
@@ -109,7 +111,7 @@ See [Configuration Examples](https://github.com/protoloft/klipper_z_calibration/
 
 When `safe_z_height` falls back to 20 mm because the configured or derived value is below 3 mm, the plugin writes a warning to `klippy.log`.
 
-All positions and offsets must be finite numbers; `nan` and `inf` are rejected while the configuration is read.
+All numeric options must be finite numbers; `nan` and `inf` are rejected while the configuration is read. This covers the positions, the offsets, and every speed and distance.
 
 <!-- UNRELEASED:v1.2.0 -->
 > **Unreleased in v1.2.0:** The fallback warning and the rejection of `nan` and `inf` are new in v1.2.0 and are only available from the testing branch.
@@ -185,7 +187,13 @@ error_gcode:
 
 See [Configuration Examples](https://github.com/protoloft/klipper_z_calibration/wiki/Configuration-Examples#custom-offset_gcode) for complete examples, including a kinematic-position variant.
 
-`error_gcode` runs as an error hook; it does not replace the original `CALIBRATE_Z` error. If the error happens after the calibration run has started, normal cleanup such as `end_gcode` still runs before the error hook.
+`error_gcode` runs as an error hook; it does not replace the original `CALIBRATE_Z` error. If the error happens after the calibration run has started, normal cleanup such as `end_gcode` still runs before the error hook. That includes a failure inside `start_gcode` itself, so an attach macro that aborts halfway is still followed by the dock macro.
+
+<!-- UNRELEASED:v1.2.0 -->
+> **Unreleased in v1.2.0:** Running `end_gcode` after a failed `start_gcode` is new in v1.2.0 and is only available from the testing branch. Earlier releases skipped it and left the probe attached.
+<!-- /UNRELEASED:v1.2.0 -->
+
+> **Warning:** `end_gcode` starts where bed probing ended, which is the trigger height above the print surface. The plugin does not lift after the last bed sample. A dock macro has to raise Z itself before it moves in X or Y.
 
 ## Bed Mesh
 

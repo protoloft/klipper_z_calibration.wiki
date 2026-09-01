@@ -10,13 +10,20 @@ Action-needed notes in this changelog are historical. They apply when upgrading 
 > **Note:** This version is not released yet. It is available from the `testing/z-calibration-refactor` branch for testing. Pages in this wiki mark its newest changes with *Unreleased in v1.2.0*.
 <!-- /UNRELEASED:v1.2.0 -->
 
+- Accept every Klipper pin modifier on `endstop_pin`. A `~` prefix was not stripped before the pin was shared, so Klipper rejected it with "Invalid pin description" at startup.
+- Run `end_gcode` when `start_gcode` fails. An attach macro that aborts halfway is now followed by the dock macro, the way a failure later in the run already was.
+- Install without Moonraker. A missing `moonraker.conf` skips the update manager section instead of stopping the installer; a path given with `-m` still has to exist.
+- Recognize `channel = stable` as well as `channel: stable` in an existing updater section. Moonraker accepts both, and the missing case appended a duplicate option that stopped Moonraker.
+- Do not restart Klipper when `install.sh -u` found nothing to uninstall.
+- Reject `nan` and `inf` for every numeric option, not only for positions. Klipper's own bounds let `inf` through.
+- Use the primary Z endstop when more than one registered name matches.
 - Add an optional `endstop_pin` to `[z_calibration]`. It names the pin of a Z switch that is not the endstop of any stepper, so the dockable probe can stay the Z homing endstop via `probe:z_virtual_endstop` while `CALIBRATE_Z` still measures against the switch. The probe must then be attached for `G28 Z` and docked before nozzle probing.
 - Refuse to start when no Z stepper is attached to the calibration endstop. Such an endstop cannot stop a probing move, so the nozzle would be driven into the bed.
 - Find the Z endstop under Klipper's `generic_cartesian` kinematics, which builds the Z axis from a `[carriage]` section instead of `[stepper_z]` ([issue #169](https://github.com/protoloft/klipper_z_calibration/issues/169)).
 - Take the Z homing settings from the rail that registered the calibration endstop. On `corexz` and `hybrid_corexz`, the X rail answered for Z before, so probing used the X homing speed and the X `position_min` unless the options were configured explicitly.
 - List the registered endstop names when no Z endstop is found.
 - Warn in `klippy.log` when `safe_z_height` falls back to 20 mm.
-- Reject an empty `offset_gcode` or `error_gcode` and non-finite positions instead of accepting them silently.
+- Reject an empty `offset_gcode` or `error_gcode` instead of accepting a hook that silently does nothing.
 - Pass G-code hook parameters as a single line, so a multi-line error text no longer splits the generated G-code.
 - Name `BED_POSITION` instead of `NOZZLE_POSITION` in the error about a missing bed position.
 - Keep older `moonraker.conf` backups instead of overwriting them, and stop the installer with a clear message when all backup slots are in use.
@@ -40,6 +47,7 @@ Action needed:
 - If your existing `[update_manager z_calibration]` section has no `channel`, rerun `~/klipper_z_calibration/install.sh` or manually add `channel: stable` and restart Moonraker. Normal Moonraker updates do not migrate this automatically.
 - If `offset_gcode` or `error_gcode` calls another macro, forward the hook parameter explicitly, for example `Z={params.Z}` or `ERROR="{params.ERROR}"`.
 - On `corexz` and `hybrid_corexz` printers, check the probing behavior after updating. If `probing_speed`, `probing_second_speed`, `probing_retract_dist`, or `position_min` were not configured explicitly, they now come from the Z rail instead of the X rail.
+- If your `start_gcode` attaches the probe, check that running `end_gcode` after a failed attach is safe on your printer. It did not run in that case before.
 
 ## v1.1.3 (2025-05-07)
 

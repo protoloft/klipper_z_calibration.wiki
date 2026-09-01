@@ -62,6 +62,8 @@ CALIBRATE_Z: bed_probe=5.602 - (switch=7.366 - nozzle=2.202 + switch_offset=0.44
 
 The `new_offset` value is the calculated correction. By default, it becomes the applied G-code Z offset.
 
+The output uses shorter names for the same values as the sequence above: `nozzle` is the nozzle height from step 2, `switch` the switch body height from step 3, `bed_probe` the probed bed height from step 5, and `new_offset` the `probe_offset` from step 6.
+
 ## Thermal Frame Expansion
 
 Klipper also has a separate feature for adjusting Z height based on thermal frame expansion: [z_thermal_adjust](https://www.klipper3d.org/Config_Reference.html#z_thermal_adjust).

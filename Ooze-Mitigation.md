@@ -24,7 +24,7 @@ An endstop that requires more activation force can help squash remaining ooze an
 
 ## Probe Below Print Temperature
 
-You can calibrate at a nozzle temperature below the final print temperature. For example, if printing at 250 C, you might preheat to 180 C, run calibration, then heat to the final temperature.
+You can calibrate at a nozzle temperature below the final print temperature. For example, if printing at 250 °C, you might preheat to 180 °C, run calibration, then heat to the final temperature.
 
 The effect depends on the printer, hotend, filament, and chosen temperatures, so verify the result on your own setup.
 

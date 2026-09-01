@@ -11,7 +11,7 @@ These errors are reported while Klipper loads the configuration, before any comm
 | `No z-endstop found for z_calibration` | Klipper has no endstop registered under a Z rail name. The message lists the endstops Klipper did register, which shows under which name your Z endstop actually appears. Check that the Z rail has a physical `endstop_pin`, or configure `endstop_pin` in `[z_calibration]` if the probe homes Z. See [Requirements: Kinematics](https://github.com/protoloft/klipper_z_calibration/wiki/Requirements#kinematics). |
 | `A virtual endstop for z is not supported for z_calibration` | The Z rail uses `probe:z_virtual_endstop` and `[z_calibration]` has no `endstop_pin`. Either home Z from a physical endstop, or name the pin of the switch the nozzle triggers with `endstop_pin`. See [Configuration: Calibration Endstop](https://github.com/protoloft/klipper_z_calibration/wiki/How-To-Configure-It#calibration-endstop). |
 | `A probe is needed for z_calibration` | No `[probe]` section is configured. The dockable probe must be set up before the plugin can load. |
-| `Unable to parse <option> in z_calibration` | A position option is not a valid `x,y` pair of finite numbers. |
+| `Unable to parse <option> in z_calibration` | A position option is not a valid `x,y` pair, or a numeric option is `nan` or `inf`. All values have to be finite numbers. |
 | `<option> in z_calibration cannot be blank` | `offset_gcode:` or `error_gcode:` is configured with an empty value. Remove the option or give it G-code. |
 | `Klipper compatibility check failed for z_calibration: z_endstop_steppers` | No Z stepper is attached to the calibration endstop. Such an endstop cannot stop a probing move, so the plugin refuses to start rather than drive the nozzle into the bed. |
 | `Klipper compatibility check failed for z_calibration: <topic>` | A live Klipper or Kalico object does not have the shape the plugin expects. This usually means an unsupported probe type is configured, or the firmware changed an API. Report the message together with the firmware version and the probe section. |
@@ -29,6 +29,13 @@ These errors are reported while Klipper loads the configuration, before any comm
 | `probe samples exceed tolerance` | The samples at one position differ by more than `samples_tolerance` and the retries are used up. Check for nozzle ooze, a loose probe, or a sticking endstop pin, and see [Ooze Mitigation](https://github.com/protoloft/klipper_z_calibration/wiki/Ooze-Mitigation). |
 | `offset ... is outside the configured range` | The calculated offset left `offset_margins`. See [The Offset Is Large or Outside the Margins](#the-offset-is-large-or-outside-the-margins). |
 | `cannot find a bed position!` | Configure `bed_xy_position`, configure the mesh `zero_reference_position`, or pass `BED_POSITION` to `CALIBRATE_Z`. |
+| `cannot find a nozzle position!` | Configure `nozzle_xy_position`, configure `[safe_z_home]`, or pass `NOZZLE_POSITION` to `CALIBRATE_Z`. |
+| `cannot find a switch position!` | Configure `switch_xy_position` or `switch_xy_offsets`, or pass `SWITCH_POSITION` to `CALIBRATE_Z`. |
+| `cannot find a switch offset!` | Configure `switch_offset`, or pass `SWITCH_OFFSET` to the command. |
+| `unable to parse <parameter>` | A position parameter is not a valid `x,y` pair of finite numbers. |
+| `probe does not expose an MCU endstop` | The probe uses the legacy probing path and does not provide an endstop the plugin can probe with. Report this together with the firmware version and the `[probe]` section. |
+| `probe did not return a result` | The probe session ran but returned no sample. Report this together with the firmware version and the `[probe]` section. |
+| `probe does not support endstop queries` | The probe cannot be asked whether it is attached. Check that the probe is configured as a normally closed contact. |
 | `must run CALIBRATE_Z first` | `CALCULATE_SWITCH_OFFSET` compares against the last calibration result. Run `CALIBRATE_Z` in the same session first. |
 
 ## The Calibrated G-Code Offset Disappears
@@ -65,6 +72,26 @@ The probe should be configured as normally closed so Klipper can detect whether 
 Check the Z endstop, the endstop rod, and the position where the switch body touches the endstop.
 
 > **Warning:** Do not drive the endstop pin directly onto the switch actuator. Touch the switch body in a repeatable way instead.
+
+## The Installer Reports No Moonraker Configuration
+
+Moonraker manages updates; it does not run the plugin. If neither
+`~/printer_data/config/moonraker.conf` nor `~/klipper_config/moonraker.conf`
+exists, the installer says so, skips the update manager section, and installs
+the plugin anyway.
+
+If Moonraker is installed somewhere else, rerun the installer with the path:
+
+```bash
+./klipper_z_calibration/install.sh -m /path/to/moonraker.conf
+```
+
+A path given with `-m` has to exist. The installer stops with exit status `1`
+if it does not, instead of silently skipping the step you asked for.
+
+<!-- UNRELEASED:v1.2.0 -->
+> **Unreleased in v1.2.0:** Installing without Moonraker is new in v1.2.0 and is only available from the testing branch. Earlier versions stopped with an error and installed nothing.
+<!-- /UNRELEASED:v1.2.0 -->
 
 ## The Installer Stops With a Backup Error
 

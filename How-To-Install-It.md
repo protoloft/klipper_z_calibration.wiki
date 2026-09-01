@@ -17,7 +17,7 @@ Run the script as your normal printer user, not as root.
 The installer:
 
 - Links `z_calibration.py` into Klipper's `klippy/extras` directory, or into Kalico's `klippy/plugins` directory when a Kalico plugin directory is present.
-- Adds this repository to Moonraker's update manager if the section is not already present.
+- Adds this repository to Moonraker's update manager if the section is not already present, and skips that step when no `moonraker.conf` is found.
 - Adds `channel: stable` to new Moonraker update manager sections and to existing no-channel sections when the installer is rerun.
 - Backs up `moonraker.conf` before it changes the update manager section.
 - Restarts Moonraker when it adds the update manager section.
@@ -36,6 +36,15 @@ It is safe to run the installer multiple times.
 
 When a check fails, the installer stops with exit status `1`.
 
+Moonraker is not required. If neither `~/printer_data/config/moonraker.conf`
+nor `~/klipper_config/moonraker.conf` exists, the installer reports it, skips
+the update manager section, and installs the plugin anyway. A path given with
+`-m` has to exist; the installer stops if it does not.
+
+<!-- UNRELEASED:v1.2.0 -->
+> **Unreleased in v1.2.0:** Installing without a `moonraker.conf` is new in v1.2.0 and is only available from the testing branch. Earlier versions stopped with an error and installed nothing.
+<!-- /UNRELEASED:v1.2.0 -->
+
 <!-- UNRELEASED:v1.2.0 -->
 > **Unreleased in v1.2.0:** The exit status is `1` from v1.2.0 on, which is only available from the testing branch. Earlier versions used `exit -1`, which the shell reported as `255`.
 <!-- /UNRELEASED:v1.2.0 -->
@@ -48,7 +57,7 @@ If Klipper is not installed in `~/klipper`, or if `moonraker.conf` is not in `~/
 ./klipper_z_calibration/install.sh -k /my-home/my-klipper-directory -m /my-home/my-config/moonraker.conf
 ```
 
-The installer also falls back to `~/klipper_config/moonraker.conf` when `~/printer_data/config/moonraker.conf` does not exist.
+The installer also falls back to `~/klipper_config/moonraker.conf` when `~/printer_data/config/moonraker.conf` does not exist. If neither exists, it skips the update manager step instead of stopping.
 
 ## Multiple Klipper Instances
 

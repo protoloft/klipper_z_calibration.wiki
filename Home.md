@@ -62,7 +62,7 @@ Before using automatic calibration in a print:
 
 For constraints that affect setup and print start macros, read [Known Limitations](https://github.com/protoloft/klipper_z_calibration/wiki/Known-Limitations).
 
-## The Other Pages
+## More Pages
 
 The setup path above covers the seven pages you need in order. These are the rest of the wiki:
 

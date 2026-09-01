@@ -20,6 +20,12 @@ New installer-created Moonraker update manager sections use `channel: stable`.
 
 Normal Moonraker updates do not rerun the installer, so existing `[update_manager z_calibration]` sections without a `channel` are not migrated automatically. Rerun `install.sh` or manually add `channel: stable` to `moonraker.conf` and restart Moonraker.
 
+Moonraker itself is optional. Without a `moonraker.conf` the installer skips the update manager section and installs the plugin anyway; updates then have to be pulled manually with `git pull` in the repository checkout.
+
+<!-- UNRELEASED:v1.2.0 -->
+> **Unreleased in v1.2.0:** Installing without Moonraker is new in v1.2.0 and is only available from the testing branch.
+<!-- /UNRELEASED:v1.2.0 -->
+
 ## Physical Z Endstop Required
 
 The plugin requires a physical switch triggered by the nozzle. A virtual probe pin cannot take its place, because the nozzle has to close a real contact.
