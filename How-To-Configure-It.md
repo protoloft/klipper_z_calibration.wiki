@@ -67,7 +67,9 @@ The switch still has to be physical and triggered by the nozzle. Only the Z *hom
 
 The homing settings still come from the rail that homes Z, so `probing_speed`, `probing_second_speed`, `probing_retract_dist`, and `position_min` keep their usual defaults.
 
-> **Warning:** The order of `CALIBRATE_Z` changes in this setup. `G28 Z` needs the probe attached, while `CALIBRATE_Z` probes the nozzle first without it. Attach the probe before homing, undock it in `start_gcode`, and dock it again in `before_switch_gcode`. See [Usage: Probe Attach and Dock](https://github.com/protoloft/klipper_z_calibration/wiki/How-To-Use-It#probe-attach-and-dock).
+What changes in this setup is when the probe has to be attached. `G28 Z` homes through the probe, so it has to be attached before homing rather than in `start_gcode`. `CALIBRATE_Z` then runs with the probe attached from start to finish: the nozzle touches the switch at a different X,Y than the probe hangs at, so the attached probe is not in the way. Dock it in `end_gcode` as usual. See [Usage: When the Probe Homes Z](https://github.com/protoloft/klipper_z_calibration/wiki/How-To-Use-It#when-the-probe-homes-z).
+
+Docking for the nozzle probe and attaching again in `before_switch_gcode` is only needed if the attached probe cannot be there while the nozzle touches the switch, for example because it would collide with the printhead or the endstop bracket.
 
 To share the pin, the plugin permits multiple uses of it. That also switches off Klipper's own "pin used multiple times" error for this pin, so a typo naming a pin that something else already owns is no longer reported. Check the pin name against your wiring.
 

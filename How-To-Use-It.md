@@ -65,7 +65,7 @@ gcode:
 
 ### When the Probe Homes Z
 
-If the probe homes Z through `probe:z_virtual_endstop` and the switch is configured with `endstop_pin` in `[z_calibration]`, the order inverts. `G28 Z` needs the probe **attached**, while `CALIBRATE_Z` probes the nozzle first **without** it. Attach the probe before homing, undock it in `start_gcode`, and dock it again in `before_switch_gcode`:
+If the probe homes Z through `probe:z_virtual_endstop` and the switch is configured with `endstop_pin` in `[z_calibration]`, `G28 Z` needs the probe **attached**. Attach it before homing instead of in `start_gcode`, then leave it attached for the whole `CALIBRATE_Z` and dock it in `end_gcode`:
 
 ```gcode
 [gcode_macro CALIBRATE_Z]
@@ -80,10 +80,10 @@ gcode:
 
 ```text
 [z_calibration]
-start_gcode:          DETACH_PROBE
-before_switch_gcode:  ATTACH_PROBE
 end_gcode:            DETACH_PROBE
 ```
+
+The nozzle probe works with the probe attached: the nozzle touches the switch at a different X,Y than the probe hangs at. Only if the attached probe cannot be there during nozzle probing do you need to dock it in `start_gcode` and attach it again in `before_switch_gcode`.
 
 The wrapper macro above passes no positions; add the `NOZZLE_POSITION`, `SWITCH_POSITION`, `BED_POSITION`, and `SWITCH_OFFSET` parameters the same way as in the example before it if you need them.
 

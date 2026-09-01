@@ -55,12 +55,14 @@ nozzle_xy_position:   <X,Y position where the nozzle touches the switch>
 switch_xy_offsets:    <X,Y offset from nozzle position to probe switch body>
 bed_xy_position:      <X,Y bed position to probe>
 switch_offset:        <positive switch trigger offset>
-start_gcode:          DOCK_PROBE
-before_switch_gcode:  ATTACH_PROBE
 end_gcode:            DOCK_PROBE
 ```
 
-The probe has to be attached for `G28 Z`, so it is docked in `start_gcode` before the nozzle is probed and attached again in `before_switch_gcode`. `nozzle_xy_position` is required here, because `[safe_z_home]` positions the probe over the bed, not the nozzle over the switch.
+The probe has to be attached for `G28 Z`, so attach it before homing instead of in `start_gcode`. It then stays attached for the whole `CALIBRATE_Z` - the nozzle touches the switch at a different X,Y than the probe hangs at - and is docked in `end_gcode`.
+
+`nozzle_xy_position` is required here, because `[safe_z_home]` positions the probe over the bed, not the nozzle over the switch.
+
+Add `start_gcode: DOCK_PROBE` and `before_switch_gcode: ATTACH_PROBE` only if the attached probe cannot be there while the nozzle touches the switch.
 
 ## Toolchanger With Per-Tool Z Offsets
 
@@ -91,10 +93,10 @@ nozzle_xy_position:   <X,Y position where the nozzle touches the Z switch>
 switch_xy_offsets:    <X,Y offset from nozzle position to probe switch body>
 bed_xy_position:      <X,Y bed position to probe>
 switch_offset:        <positive switch trigger offset>
-start_gcode:          DOCK_PROBE
-before_switch_gcode:  ATTACH_PROBE
 end_gcode:            DOCK_PROBE
 ```
+
+The probe homes Z here too, so attach it before `G28` and leave it attached through `CALIBRATE_Z`.
 
 `endstop_pin` is only needed when the probe homes Z through `probe:z_virtual_endstop`, which is what a per-tool probe setup does. With a physical Z endstop, leave it out.
 
