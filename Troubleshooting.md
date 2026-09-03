@@ -39,6 +39,32 @@ These errors are reported while Klipper loads the configuration, before any comm
 | `probe does not support endstop queries` | The probe cannot be asked whether it is attached. Check that the probe is configured as a normally closed contact. |
 | `must run CALIBRATE_Z first` | `CALCULATE_SWITCH_OFFSET` compares against the last calibration result. Run `CALIBRATE_Z` in the same session first. |
 
+## `Endstop z still triggered after retract` During Homing
+
+This message comes from Klipper's homing, not from this plugin. After the first homing move the Z axis retracts, and the endstop is still reported as triggered when the second move starts. `CALIBRATE_Z` never runs in that state, because Z does not finish homing.
+
+Common causes:
+
+- The endstop pin or plunger sticks mechanically and does not release. A pin that is pulled up by the nozzle is the usual case.
+- `homing_retract_dist` in `[stepper_z]` is smaller than the release travel of the switch.
+- The endstop reads as triggered while it is open, because of the pin polarity or the pull-up in `endstop_pin`. Check with `QUERY_ENDSTOPS` while nothing touches the switch.
+
+The plugin's `probing_retract_dist` is a different setting. It applies to the retract between the calibration samples, not to homing. `wiggle_xy_offsets` likewise only helps during the calibration, where it moves the nozzle sideways after probing so it does not pull the endstop pin up with it.
+
+## The Squish Changes Between Prints or Between Build Plates
+
+`CALIBRATE_Z` measures the print surface on every run, so a plate swap is compensated with its thickness and its surface. In practice the result stays consistent across build plates, coarse textured ones included. A first layer that changes from print to print is therefore a mechanical inconsistency to look for on the machine, not a limit of the method.
+
+Compare the reported numbers of several runs, taken across sessions rather than back to back. Samples that agree within one run do not rule out a part that drifts between runs, so a clean [`PROBE_Z_ACCURACY`](https://github.com/protoloft/klipper_z_calibration/wiki/How-To-Use-It#probe_z_accuracy) is not by itself proof that the hardware is sound.
+
+- Worn or poor switches. The trigger point of a microswitch drifts as it ages, and a worn or low-quality one does not actuate at the same point every time. This applies to the calibration endstop and to the probe's own switch, and it is a common cause of a result that repeats within a run but differs the next day. A suspect switch is cheap to replace.
+- Play in the probe, its mount, or the dock. Magnet seating, a mount that has softened or worn, and a probe that lands slightly differently after each dock all move the switch body sample.
+- A sticking or tilting endstop pin. The pin has to return to the same rest position after every touch.
+- Residue on the nozzle or on the plate. Material on the nozzle changes the nozzle sample directly. See [Ooze Mitigation](https://github.com/protoloft/klipper_z_calibration/wiki/Ooze-Mitigation).
+- The condition of the surface at the bed sample position. Printing in the same spot wears it over time; the `BED_POSITION` parameter moves the sample.
+
+Preferring a different squish on a particular surface is a separate question from the calibration being correct. Apply it as a relative adjustment on top of the calibrated offset instead of changing `switch_offset`; see [Optional Slicer Adjustment](https://github.com/protoloft/klipper_z_calibration/wiki/How-To-Use-It#optional-slicer-adjustment).
+
 ## The Calibrated G-Code Offset Disappears
 
 > **Warning:** With the default offset path, do not run `CALIBRATE_Z` inside `SAVE_GCODE_STATE` and `RESTORE_GCODE_STATE`.
@@ -68,11 +94,17 @@ The probe should be configured as normally closed so Klipper can detect whether 
 
 ## `CALCULATE_SWITCH_OFFSET` Reports a Negative Result
 
-`switch_offset` must be positive. A negative calculated value usually means the nozzle is still too far from the bed or the switch body measurement is wrong.
+`switch_offset` must be positive, so a negative result cannot be configured. The command calculates `new_switch_offset = switch_offset - (current_z - last_z_offset)`, so the result turns negative when the nozzle had to be moved down further than the entire current switch offset to reach the surface. The switch offset is bounded by the trigger travel of the endstop switch, which is a fraction of a millimeter. A larger correction than that is measured somewhere else.
 
-Check the Z endstop, the endstop rod, and the position where the switch body touches the endstop.
+Work through these in order:
+
+1. The nozzle was not touching the surface. The value is only valid after moving the nozzle down until it really contacts the plate, not until a sheet of paper starts to drag. Stopping early makes the result more negative.
+2. The switch body does not touch the endstop the way the nozzle does. The calculation relates the nozzle and the probe's switch body on the same endstop, so both have to press the same plunger through the same travel. A body that touches off-center, tilts the endstop rod, or presses the switch actuator directly measures a trigger point that does not exist for the nozzle.
+3. The probe does not seat repeatably. Check the magnets and the mount, and confirm the repeatability with [`PROBE_Z_ACCURACY`](https://github.com/protoloft/klipper_z_calibration/wiki/How-To-Use-It#probe_z_accuracy).
 
 > **Warning:** Do not drive the endstop pin directly onto the switch actuator. Touch the switch body in a repeatable way instead.
+
+Changing the Z homing reference does not help here. `CALIBRATE_Z` measures the nozzle, the switch body, and the bed in toolhead coordinates, and all three shift by the same amount when `stepper_z:position_endstop` changes, or the probe `z_offset` when the probe homes Z. The reported offset moves with that reference; the `switch_offset` the setup needs does not.
 
 ## The Installer Reports No Moonraker Configuration
 
@@ -114,7 +146,7 @@ When using bed mesh, calibrate at the mesh `zero_reference_position` or pass the
 
 Check for nozzle ooze before changing calibration math. Material on the nozzle can affect any nozzle-contact endstop.
 
-See [Ooze Mitigation](https://github.com/protoloft/klipper_z_calibration/wiki/Ooze-Mitigation).
+See [Ooze Mitigation](https://github.com/protoloft/klipper_z_calibration/wiki/Ooze-Mitigation). When the samples themselves are consistent and only the first layer differs, see [The Squish Changes Between Prints or Between Build Plates](#the-squish-changes-between-prints-or-between-build-plates).
 
 For setup constraints that are not specific to one failure message, see [Known Limitations](https://github.com/protoloft/klipper_z_calibration/wiki/Known-Limitations).
 
