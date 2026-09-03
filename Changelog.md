@@ -4,11 +4,11 @@ Release notes for `klipper_z_calibration`.
 
 Action-needed notes in this changelog are historical. They apply when upgrading from the listed version, not as current setup instructions. Release dates are the GitHub release publish dates, which can differ from the tag creation dates by a day or two.
 
-## v1.2.0 (Unreleased: testing/z-calibration-refactor)
+## v2.0.0 (Unreleased: testing/z-calibration-refactor)
 
-<!-- UNRELEASED:v1.2.0 -->
-> **Note:** This version is not released yet. It is available from the `testing/z-calibration-refactor` branch for testing. Pages in this wiki mark its newest changes with *Unreleased in v1.2.0*.
-<!-- /UNRELEASED:v1.2.0 -->
+<!-- UNRELEASED:v2.0.0 -->
+> **Note:** This version is not released yet. It is available from the `testing/z-calibration-refactor` branch for testing. Pages in this wiki mark its newest changes with *Unreleased in v2.0.0*.
+<!-- /UNRELEASED:v2.0.0 -->
 
 New:
 

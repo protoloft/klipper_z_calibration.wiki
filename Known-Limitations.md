@@ -22,9 +22,9 @@ Normal Moonraker updates do not rerun the installer, so existing `[update_manage
 
 Moonraker itself is optional. Without a `moonraker.conf` the installer skips the update manager section and installs the plugin anyway; updates then have to be pulled manually with `git pull` in the repository checkout.
 
-<!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** Installing without Moonraker is new in v1.2.0 and is only available from the testing branch.
-<!-- /UNRELEASED:v1.2.0 -->
+<!-- UNRELEASED:v2.0.0 -->
+> **Unreleased in v2.0.0:** Installing without Moonraker is new in v2.0.0 and is only available from the testing branch.
+<!-- /UNRELEASED:v2.0.0 -->
 
 ## Physical Z Endstop Required
 
@@ -32,9 +32,9 @@ The plugin requires a physical switch triggered by the nozzle. A virtual probe p
 
 That switch does not have to be the endstop that homes Z. With `endstop_pin` configured in `[z_calibration]`, the probe may home Z through `probe:z_virtual_endstop` while the plugin measures against its own endstop on the named pin. Without `endstop_pin`, a virtual Z endstop is rejected at startup.
 
-<!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** `endstop_pin` is new in v1.2.0 and is only available from the testing branch.
-<!-- /UNRELEASED:v1.2.0 -->
+<!-- UNRELEASED:v2.0.0 -->
+> **Unreleased in v2.0.0:** `endstop_pin` is new in v2.0.0 and is only available from the testing branch.
+<!-- /UNRELEASED:v2.0.0 -->
 
 See [Requirements](https://github.com/protoloft/klipper_z_calibration/wiki/Requirements) before installing.
 
@@ -46,9 +46,9 @@ With several Z steppers, the plugin measures with the endstop of the Z rail itse
 
 Under Klipper's `generic_cartesian`, the plugin uses the primary endstop of the Z carriage rail. An `[extra_carriage]` on the Z axis registers a further endstop that the plugin does not use, even when that section is named `z`.
 
-<!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** `generic_cartesian` support and `endstop_pin` are new in v1.2.0 and are only available from the testing branch.
-<!-- /UNRELEASED:v1.2.0 -->
+<!-- UNRELEASED:v2.0.0 -->
+> **Unreleased in v2.0.0:** `generic_cartesian` support and `endstop_pin` are new in v2.0.0 and are only available from the testing branch.
+<!-- /UNRELEASED:v2.0.0 -->
 
 ## Z Homing Settings Come From the Z Rail
 
@@ -58,9 +58,9 @@ The Z rail is the one that registered the endstop homing Z. That rail exists in 
 
 Up to v1.1.3 the defaults came from the first homed rail whose steppers reported the Z axis, which `corexz` and `hybrid_corexz` X rails also do. Because `G28` homes X first and the settings latch on the first match, such printers probed with the X homing speed down to the X `position_min` unless the options were configured explicitly. Configured values were never affected.
 
-<!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** The rail is identified by its endstop from v1.2.0 on, which is only available from the testing branch. On earlier releases the `corexz` and `hybrid_corexz` behavior described above still applies.
-<!-- /UNRELEASED:v1.2.0 -->
+<!-- UNRELEASED:v2.0.0 -->
+> **Unreleased in v2.0.0:** The rail is identified by its endstop from v2.0.0 on, which is only available from the testing branch. On earlier releases the `corexz` and `hybrid_corexz` behavior described above still applies.
+<!-- /UNRELEASED:v2.0.0 -->
 
 ## Dockable Contact Probe Required
 
@@ -90,9 +90,9 @@ On a single-toolhead printer that makes no difference. On a toolchanger it does:
 
 `CALIBRATE_Z` and `PROBE_Z_ACCURACY` report a warning when the active `[toolchanger]` tool has non-zero offsets. The command still runs.
 
-<!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** The toolchanger warning is new in v1.2.0 and is only available from the testing branch.
-<!-- /UNRELEASED:v1.2.0 -->
+<!-- UNRELEASED:v2.0.0 -->
+> **Unreleased in v2.0.0:** The toolchanger warning is new in v2.0.0 and is only available from the testing branch.
+<!-- /UNRELEASED:v2.0.0 -->
 
 Position options of other plugins are often G-code coordinates instead. The numbers match only while the active tool has no G-code X/Y offsets.
 
@@ -122,7 +122,7 @@ Adaptive mesh macros can change the mesh area and zero reference position at run
 
 ## Removed Configuration Options
 
-From v1.2.0 on, these old plugin configuration options are no longer supported:
+From v2.0.0 on, these old plugin configuration options are no longer supported:
 
 - Use `offset_margins` instead of `max_deviation`.
 - Use `safe_z_height` instead of `clearance`.

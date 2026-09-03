@@ -23,9 +23,9 @@ The installer:
 - Restarts Moonraker whenever it changed the update manager section - also when a rerun only added `channel: stable` to an existing section.
 - Restarts Klipper or the configured Klipper service instances.
 
-<!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** A failed service restart no longer stops the installer; it reports the failure and asks for a manual restart. Uninstalling with `-u` also no longer requires a reachable Klipper service, and a plugin file left behind by a moved checkout is reported instead of silently kept.
-<!-- /UNRELEASED:v1.2.0 -->
+<!-- UNRELEASED:v2.0.0 -->
+> **Unreleased in v2.0.0:** A failed service restart no longer stops the installer; it reports the failure and asks for a manual restart. Uninstalling with `-u` also no longer requires a reachable Klipper service, and a plugin file left behind by a moved checkout is reported instead of silently kept.
+<!-- /UNRELEASED:v2.0.0 -->
 
 Only `z_calibration.py` is linked into Klipper or Kalico. Supporting Python modules are loaded from this repository checkout through the symlink target, so keep the cloned repository in place.
 
@@ -45,13 +45,13 @@ nor `~/klipper_config/moonraker.conf` exists, the installer reports it, skips
 the update manager section, and installs the plugin anyway. A path given with
 `-m` has to exist; the installer stops if it does not.
 
-<!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** Installing without a `moonraker.conf` is new in v1.2.0 and is only available from the testing branch. Earlier versions stopped with an error and installed nothing.
-<!-- /UNRELEASED:v1.2.0 -->
+<!-- UNRELEASED:v2.0.0 -->
+> **Unreleased in v2.0.0:** Installing without a `moonraker.conf` is new in v2.0.0 and is only available from the testing branch. Earlier versions stopped with an error and installed nothing.
+<!-- /UNRELEASED:v2.0.0 -->
 
-<!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** The exit status is `1` from v1.2.0 on, which is only available from the testing branch. Earlier versions used `exit -1`, which the shell reported as `255`.
-<!-- /UNRELEASED:v1.2.0 -->
+<!-- UNRELEASED:v2.0.0 -->
+> **Unreleased in v2.0.0:** The exit status is `1` from v2.0.0 on, which is only available from the testing branch. Earlier versions used `exit -1`, which the shell reported as `255`.
+<!-- /UNRELEASED:v2.0.0 -->
 
 ## Custom Paths
 
@@ -124,9 +124,9 @@ The installer preserves any existing explicit `channel` value. New installer-cre
 
 Before changing `moonraker.conf`, the installer writes a backup next to it. The backup goes to `moonraker.conf.bak` on the first changing run and to `moonraker.conf.bak.001`, `.002`, and so on afterwards, so an earlier backup is never overwritten. After 20 slots the installer stops and asks you to remove the old backups.
 
-<!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** Keeping earlier backups is new in v1.2.0 and is only available from the testing branch. Earlier versions overwrote `moonraker.conf.bak`.
-<!-- /UNRELEASED:v1.2.0 -->
+<!-- UNRELEASED:v2.0.0 -->
+> **Unreleased in v2.0.0:** Keeping earlier backups is new in v2.0.0 and is only available from the testing branch. Earlier versions overwrote `moonraker.conf.bak`.
+<!-- /UNRELEASED:v2.0.0 -->
 
 If an existing `[update_manager z_calibration]` section has no `channel`, rerunning `install.sh` adds `channel: stable`.
 

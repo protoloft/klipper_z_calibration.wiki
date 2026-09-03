@@ -89,9 +89,9 @@ The nozzle probe works with the probe attached: the nozzle touches the switch at
 
 The wrapper macro above passes no positions; add the `NOZZLE_POSITION`, `SWITCH_POSITION`, `BED_POSITION`, and `SWITCH_OFFSET` parameters the same way as in the example before it if you need them.
 
-<!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** `endstop_pin` is new in v1.2.0 and is only available from the testing branch. Earlier releases cannot calibrate when the probe homes Z.
-<!-- /UNRELEASED:v1.2.0 -->
+<!-- UNRELEASED:v2.0.0 -->
+> **Unreleased in v2.0.0:** `endstop_pin` is new in v2.0.0 and is only available from the testing branch. Earlier releases cannot calibrate when the probe homes Z.
+<!-- /UNRELEASED:v2.0.0 -->
 
 ## Print Start Order
 
@@ -197,9 +197,9 @@ With `endstop_pin` configured in `[z_calibration]`, the suggestion names the pro
 
 If the probe does not report that value as its own `z_offset`, no option is named at all and only the deviation is reported. Toolchangers that route several tool probes through one probe object behave that way, because the reference then belongs to the active tool and not to a single configured offset.
 
-<!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** The probe `z_offset` wording is new in v1.2.0 and is only available from the testing branch.
-<!-- /UNRELEASED:v1.2.0 -->
+<!-- UNRELEASED:v2.0.0 -->
+> **Unreleased in v2.0.0:** The probe `z_offset` wording is new in v2.0.0 and is only available from the testing branch.
+<!-- /UNRELEASED:v2.0.0 -->
 
 Use this only as a reference. Verify the printer mechanically and with slow moves before changing the configuration.
 

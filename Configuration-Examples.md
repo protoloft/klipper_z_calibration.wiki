@@ -39,9 +39,9 @@ end_gcode:            DOCK_PROBE
 
 ## Probe as Z Endstop
 
-<!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** This example needs `endstop_pin`, which is new in v1.2.0 and is only available from the testing branch.
-<!-- /UNRELEASED:v1.2.0 -->
+<!-- UNRELEASED:v2.0.0 -->
+> **Unreleased in v2.0.0:** This example needs `endstop_pin`, which is new in v2.0.0 and is only available from the testing branch.
+<!-- /UNRELEASED:v2.0.0 -->
 
 Use `endstop_pin` when the dockable probe homes Z and the switch the nozzle triggers is not an endstop of any stepper.
 
@@ -104,11 +104,9 @@ Run the per-tool calibration once after mechanical changes, and `CALIBRATE_Z` fr
 
 > **Warning:** `nozzle_xy_position` is a toolhead coordinate, while `zswitch_x_pos` and `zswitch_y_pos` are G-code coordinates. The numbers are the same only while the active tool has no G-code X/Y offsets, which is the case for the reference tool. See [Known Limitations](https://github.com/protoloft/klipper_z_calibration/wiki/Known-Limitations#positions-are-toolhead-coordinates).
 
-> **Note:** This combination has not been verified on a printer.
-
-<!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** `endstop_pin` is new in v1.2.0 and is only available from the testing branch. Everything else in this section applies to earlier releases as well.
-<!-- /UNRELEASED:v1.2.0 -->
+<!-- UNRELEASED:v2.0.0 -->
+> **Unreleased in v2.0.0:** `endstop_pin` is new in v2.0.0 and is only available from the testing branch. Everything else in this section applies to earlier releases as well.
+<!-- /UNRELEASED:v2.0.0 -->
 
 ## Bed Mesh Zero Reference
 
@@ -141,7 +139,7 @@ safe_z_height:   20
 
 Remove the old `max_deviation` and `clearance` options from `[z_calibration]`.
 
-> **Warning:** Do not leave removed options in the configuration as active legacy settings. From version 1.2.0 on, the implementation no longer reads them.
+> **Warning:** Do not leave removed options in the configuration as active legacy settings. From version 2.0.0 on, the implementation no longer reads them.
 
 ## Explicit Positions
 

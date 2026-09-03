@@ -16,9 +16,9 @@ These errors are reported while Klipper loads the configuration, before any comm
 | `Klipper compatibility check failed for z_calibration: z_endstop_steppers` | No Z stepper is attached to the calibration endstop. Such an endstop cannot stop a probing move, so the plugin refuses to start rather than drive the nozzle into the bed. |
 | `Klipper compatibility check failed for z_calibration: <topic>` | A live Klipper or Kalico object does not have the shape the plugin expects. This usually means an unsupported probe type is configured, or the firmware changed an API. Report the message together with the firmware version and the probe section. |
 
-<!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** The registered endstop names in the missing-endstop message, the `endstop_pin` fix for both endstop errors, the blank-hook error, and the `z_endstop_steppers` check are new in v1.2.0 and are only available from the testing branch.
-<!-- /UNRELEASED:v1.2.0 -->
+<!-- UNRELEASED:v2.0.0 -->
+> **Unreleased in v2.0.0:** The registered endstop names in the missing-endstop message, the `endstop_pin` fix for both endstop errors, the blank-hook error, and the `z_endstop_steppers` check are new in v2.0.0 and are only available from the testing branch.
+<!-- /UNRELEASED:v2.0.0 -->
 
 ## Errors While Running a Command
 
@@ -90,9 +90,9 @@ If Moonraker is installed somewhere else, rerun the installer with the path:
 A path given with `-m` has to exist. The installer stops with exit status `1`
 if it does not, instead of silently skipping the step you asked for.
 
-<!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** Installing without Moonraker is new in v1.2.0 and is only available from the testing branch. Earlier versions stopped with an error and installed nothing.
-<!-- /UNRELEASED:v1.2.0 -->
+<!-- UNRELEASED:v2.0.0 -->
+> **Unreleased in v2.0.0:** Installing without Moonraker is new in v2.0.0 and is only available from the testing branch. Earlier versions stopped with an error and installed nothing.
+<!-- /UNRELEASED:v2.0.0 -->
 
 ## The Installer Stops With a Backup Error
 
@@ -100,9 +100,9 @@ The installer writes a backup of `moonraker.conf` before it changes the update m
 
 Backups go to `moonraker.conf.bak`, then `moonraker.conf.bak.001`, `.002`, and so on. When all 20 slots are in use, the installer stops with `all 20 backup slots are in use` and changes nothing. Remove or archive the old backup files, then run the installer again.
 
-<!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** Numbered backup slots and this error are new in v1.2.0 and are only available from the testing branch.
-<!-- /UNRELEASED:v1.2.0 -->
+<!-- UNRELEASED:v2.0.0 -->
+> **Unreleased in v2.0.0:** Numbered backup slots and this error are new in v2.0.0 and are only available from the testing branch.
+<!-- /UNRELEASED:v2.0.0 -->
 
 ## Adaptive Mesh Results Look Wrong
 

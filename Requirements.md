@@ -13,9 +13,9 @@ The plugin requires both of these Z references:
 
 That switch does not have to be the endstop that homes Z. If the probe homes Z through `probe:z_virtual_endstop`, name the switch pin with `endstop_pin` in `[z_calibration]` and the plugin sets up its own endstop on it. See [Configuration: Calibration Endstop](https://github.com/protoloft/klipper_z_calibration/wiki/How-To-Configure-It#calibration-endstop).
 
-<!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** `endstop_pin` is new in v1.2.0 and is only available from the testing branch. Earlier releases require the switch to be the endstop of the Z rail.
-<!-- /UNRELEASED:v1.2.0 -->
+<!-- UNRELEASED:v2.0.0 -->
+> **Unreleased in v2.0.0:** `endstop_pin` is new in v2.0.0 and is only available from the testing branch. Earlier releases require the switch to be the endstop of the Z rail.
+<!-- /UNRELEASED:v2.0.0 -->
 
 The printer does not need to be a Voron, but it must use this style of nozzle-contact Z switch.
 
@@ -47,9 +47,9 @@ By default the plugin measures with the physical Z endstop that the Z rail regis
 
 Klipper's `generic_cartesian` kinematics is supported as well. It builds the Z axis from a `[carriage]` section instead of `[stepper_z]`, so the plugin asks the kinematics for the Z carriage and uses the endstop of its rail. `generic_cartesian` exists only in current Klipper; Kalico does not ship it.
 
-<!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** `generic_cartesian` support is new in v1.2.0 and is only available from the testing branch. Earlier releases could not find that endstop, see [issue #169](https://github.com/protoloft/klipper_z_calibration/issues/169).
-<!-- /UNRELEASED:v1.2.0 -->
+<!-- UNRELEASED:v2.0.0 -->
+> **Unreleased in v2.0.0:** `generic_cartesian` support is new in v2.0.0 and is only available from the testing branch. Earlier releases could not find that endstop, see [issue #169](https://github.com/protoloft/klipper_z_calibration/issues/169).
+<!-- /UNRELEASED:v2.0.0 -->
 
 Delta kinematics is not supported. A delta homes its towers through `[stepper_a]`, `[stepper_b]`, and `[stepper_c]`, so there is no Z rail endstop that the nozzle can trigger.
 

@@ -35,9 +35,9 @@ The probe Z offset does not need to be the final calibrated value, but it must b
 
 ## Calibration Endstop
 
-<!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** `endstop_pin` is new in v1.2.0 and is only available from the testing branch.
-<!-- /UNRELEASED:v1.2.0 -->
+<!-- UNRELEASED:v2.0.0 -->
+> **Unreleased in v2.0.0:** `endstop_pin` is new in v2.0.0 and is only available from the testing branch.
+<!-- /UNRELEASED:v2.0.0 -->
 
 By default the plugin measures with the endstop that the Z rail registered, which is `[stepper_z] endstop_pin` in classic kinematics. Nothing has to be configured for that.
 
@@ -61,9 +61,9 @@ The switch still has to be physical and triggered by the nozzle. Only the Z *hom
 
 `nozzle_xy_position` is required in this setup, or the position has to be passed as `NOZZLE_POSITION` to every `CALIBRATE_Z`. The plugin does not fall back to `[safe_z_home]` here: with the probe homing Z, `home_xy_position` is a position over the bed picked for the probe, and probing for the calibration switch there would drive the nozzle into the bed.
 
-<!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** `endstop_pin` and this behavior are new in v1.2.0 and are only available from the testing branch.
-<!-- /UNRELEASED:v1.2.0 -->
+<!-- UNRELEASED:v2.0.0 -->
+> **Unreleased in v2.0.0:** `endstop_pin` and this behavior are new in v2.0.0 and are only available from the testing branch.
+<!-- /UNRELEASED:v2.0.0 -->
 
 The homing settings still come from the rail that homes Z, so `probing_speed`, `probing_second_speed`, `probing_retract_dist`, and `position_min` keep their usual defaults.
 
@@ -121,11 +121,11 @@ When `safe_z_height` falls back to 20 mm because the configured or derived value
 
 All numeric options must be finite numbers; `nan` and `inf` are rejected while the configuration is read. This covers the positions, the offsets, and every speed and distance.
 
-<!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** The fallback warning and the rejection of `nan` and `inf` are new in v1.2.0 and are only available from the testing branch.
-<!-- /UNRELEASED:v1.2.0 -->
+<!-- UNRELEASED:v2.0.0 -->
+> **Unreleased in v2.0.0:** The fallback warning and the rejection of `nan` and `inf` are new in v2.0.0 and are only available from the testing branch.
+<!-- /UNRELEASED:v2.0.0 -->
 
-> **Warning:** From version 1.2.0, the implementation no longer supports `max_deviation` or `clearance`. Remove them from `[z_calibration]`; use `offset_margins` and `safe_z_height` instead.
+> **Warning:** From version 2.0.0, the implementation no longer supports `max_deviation` or `clearance`. Remove them from `[z_calibration]`; use `offset_margins` and `safe_z_height` instead.
 
 ## Probing Settings
 
@@ -133,9 +133,9 @@ These settings default to the corresponding `[probe]` or Z rail values when omit
 
 The plugin identifies that rail by the endstop it registered, not by the axis its steppers report. See [Known Limitations](https://github.com/protoloft/klipper_z_calibration/wiki/Known-Limitations#z-homing-settings-come-from-the-z-rail).
 
-<!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** Identifying the rail by its endstop is new in v1.2.0 and is only available from the testing branch. It changes the defaults on `corexz` and `hybrid_corexz`, where the X rail answered for Z before.
-<!-- /UNRELEASED:v1.2.0 -->
+<!-- UNRELEASED:v2.0.0 -->
+> **Unreleased in v2.0.0:** Identifying the rail by its endstop is new in v2.0.0 and is only available from the testing branch. It changes the defaults on `corexz` and `hybrid_corexz`, where the X rail answered for Z before.
+<!-- /UNRELEASED:v2.0.0 -->
 
 | Setting | Default | Description |
 | --- | --- | --- |
@@ -166,9 +166,9 @@ These hooks are used by `CALIBRATE_Z`. They are not used by `PROBE_Z_ACCURACY` o
 
 Hook parameters are passed as a single line, so a multi-line error text in `params.ERROR` does not split the generated G-code into several commands.
 
-<!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** Rejecting an empty hook and passing hook parameters as a single line are new in v1.2.0 and are only available from the testing branch.
-<!-- /UNRELEASED:v1.2.0 -->
+<!-- UNRELEASED:v2.0.0 -->
+> **Unreleased in v2.0.0:** Rejecting an empty hook and passing hook parameters as a single line are new in v2.0.0 and are only available from the testing branch.
+<!-- /UNRELEASED:v2.0.0 -->
 
 These values use Klipper command template syntax. They can contain a macro call such as `ATTACH_PROBE` or `DOCK_PROBE`.
 
@@ -197,9 +197,9 @@ See [Configuration Examples](https://github.com/protoloft/klipper_z_calibration/
 
 `error_gcode` runs as an error hook; it does not replace the original `CALIBRATE_Z` error. If the error happens after the calibration run has started, normal cleanup such as `end_gcode` still runs before the error hook. That includes a failure inside `start_gcode` itself, so an attach macro that aborts halfway is still followed by the dock macro.
 
-<!-- UNRELEASED:v1.2.0 -->
-> **Unreleased in v1.2.0:** Running `end_gcode` after a failed `start_gcode` is new in v1.2.0 and is only available from the testing branch. Earlier releases skipped it and left the probe attached.
-<!-- /UNRELEASED:v1.2.0 -->
+<!-- UNRELEASED:v2.0.0 -->
+> **Unreleased in v2.0.0:** Running `end_gcode` after a failed `start_gcode` is new in v2.0.0 and is only available from the testing branch. Earlier releases skipped it and left the probe attached.
+<!-- /UNRELEASED:v2.0.0 -->
 
 ## Bed Mesh
 
