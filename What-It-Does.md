@@ -57,12 +57,12 @@ Temperature and humidity are less problematic because the nozzle height, switch 
 The calibration output shows the measured values and the final offset:
 
 ```text
-CALIBRATE_Z: bed_probe=5.602 - (switch=7.366 - nozzle=2.202 + switch_offset=0.440) --> new_offset=-0.002750
+CALIBRATE_Z: measured bed=5.602 - (switch=7.366 - nozzle=2.202 + switch_offset=0.440) --> new_offset=-0.002750
 ```
 
 The `new_offset` value is the calculated correction. By default, it becomes the applied G-code Z offset.
 
-The output uses shorter names for the same values as the sequence above: `nozzle` is the nozzle height from step 2, `switch` the switch body height from step 3, `bed_probe` the probed bed height from step 5, and `new_offset` the `probe_offset` from step 6.
+The output uses shorter names for the same values as the sequence above: `nozzle` is the nozzle height from step 2, `switch` the switch body height from step 3, `bed` the probed bed height from step 5 - all three are measured trigger positions, not settings, and `new_offset` the `probe_offset` from step 6.
 
 ## Thermal Frame Expansion
 

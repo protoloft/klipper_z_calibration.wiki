@@ -19,7 +19,7 @@ All parameters are optional when the corresponding values can be read from confi
 Expected output:
 
 ```text
-CALIBRATE_Z: bed_probe=5.602 - (switch=7.366 - nozzle=2.202 + switch_offset=0.440) --> new_offset=-0.002750
+CALIBRATE_Z: measured bed=5.602 - (switch=7.366 - nozzle=2.202 + switch_offset=0.440) --> new_offset=-0.002750
 ```
 
 The important value is `new_offset`. By default, the plugin resets the previous G-code Z offset and applies this value as the new offset. If `offset_gcode` is configured, that template receives the value as `params.Z` and is responsible for applying it.

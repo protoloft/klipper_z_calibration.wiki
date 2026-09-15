@@ -10,7 +10,7 @@ Run `CALIBRATE_Z`, then inspect the G-code position with `GET_POSITION`:
 
 ```text
 > CALIBRATE_Z
-> CALIBRATE_Z: bed_probe=3.093 - (switch=2.370 - nozzle=-0.267 + switch_offset=0.466) --> new_offset=-0.010000
+> CALIBRATE_Z: measured bed=3.093 - (switch=2.370 - nozzle=-0.267 + switch_offset=0.466) --> new_offset=-0.010000
 > GET_POSITION
 > mcu: stepper_x:17085 stepper_y:15625 stepper_z:-51454 stepper_z1:-51454 stepper_z2:-51454 stepper_z3:-51454
 > stepper: stepper_x:552.500000 stepper_y:-47.500000 stepper_z:10.022500 stepper_z1:10.022500 stepper_z2:10.022500 stepper_z3:10.022500
