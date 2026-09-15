@@ -191,9 +191,19 @@ If you only want to calibrate when there is no successful calibration in the cur
 
 ## Position Endstop Suggestion
 
-When the calculated offset is larger than `0.2` mm, `CALIBRATE_Z` also prints a possible new Z `position_endstop` value, which is `stepper_z:position_endstop` in classic kinematics.
+When the calculated offset is larger than `0.2` mm, `CALIBRATE_Z` also prints a possible new Z `position_endstop` value, which is `stepper_z:position_endstop` in classic kinematics:
 
-With `endstop_pin` configured in `[z_calibration]`, the suggestion names the probe `z_offset` instead. Klipper takes the Z `position_endstop` from the probe when the probe homes Z, so there is no `stepper_z:position_endstop` to change in that setup. The number and the arithmetic are the same.
+```text
+CALIBRATE_Z: the z homing reference is off by 0.210000. It is position_endstop in the z stepper section: current 1.500 --> suggested 1.290
+```
+
+With `endstop_pin` configured in `[z_calibration]`, the suggestion names the probe `z_offset` instead. Klipper takes the Z `position_endstop` from the probe when the probe homes Z, so there is no `stepper_z:position_endstop` to change in that setup. The number and the arithmetic are the same:
+
+```text
+CALIBRATE_Z: the z homing reference is off by 0.210000. Z homes on the probe, so it is the z_offset of the probe: current 3.345 --> suggested 3.135
+```
+
+The `current` value is the configured homing reference. It is not the same thing as `measured bed=` in the formula line above it: that is the Z position where the probe triggered on the bed in this run, and the small difference between the two is part of what `CALIBRATE_Z` measures.
 
 If the probe does not report that value as its own `z_offset`, no option is named at all and only the deviation is reported. Toolchangers that route several tool probes through one probe object behave that way, because the reference then belongs to the active tool and not to a single configured offset.
 
