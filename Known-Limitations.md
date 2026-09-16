@@ -86,7 +86,7 @@ The same applies to running `CALIBRATE_Z` from inside a tool change hook. A tool
 
 `nozzle_xy_position`, `switch_xy_position`, `bed_xy_position`, and the `NOZZLE_POSITION`, `SWITCH_POSITION`, and `BED_POSITION` parameters are moved with `manual_move`, which applies neither the G-code offset nor a toolchanger's per-tool transform.
 
-On a single-toolhead printer that makes no difference. On a toolchanger it does: the same toolhead coordinate places the nozzle of a different tool somewhere else, so the configured positions are valid for one tool. Run `CALIBRATE_Z` with the reference tool, the tool whose per-tool offsets are zero. Passing shifted positions as command parameters corrects only X and Y: the result is the absolute correction for the nozzle that touched the switch, and the toolchanger adds that tool's `gcode_z_offset` on top of it again.
+On a single-toolhead printer that makes no difference. On a toolchanger it does: the same toolhead coordinate places the nozzle of a different tool somewhere else, so the configured positions are valid for one tool. Run `CALIBRATE_Z` with the reference tool, the tool whose per-tool offsets are zero. Passing shifted positions as command parameters corrects only X and Y: the result is the absolute correction for the nozzle that touched the switch, and the toolchanger adds that tool's `gcode_z_offset` on top of it again. [Calibrating With Any Tool Active](https://github.com/protoloft/klipper_z_calibration/wiki/Configuration-Examples#calibrating-with-any-tool-active) shows how to compensate both.
 
 `CALIBRATE_Z` and `PROBE_Z_ACCURACY` report a warning when the active `[toolchanger]` tool has non-zero offsets. The command still runs.
 

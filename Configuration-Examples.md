@@ -108,6 +108,41 @@ Run the per-tool calibration once after mechanical changes, and `CALIBRATE_Z` fr
 > **Unreleased in v2.0.0:** `endstop_pin` is new in v2.0.0 and is only available from the testing branch. Everything else in this section applies to earlier releases as well.
 <!-- /UNRELEASED:v2.0.0 -->
 
+### Calibrating With Any Tool Active
+
+The reference tool is the simple case. A toolchanger that homes, calibrates, and starts a print with whatever tool happens to be on the carriage needs to undo what the transform adds. Both effects described above are known, so both can be compensated from the configuration:
+
+- The Z result of `CALIBRATE_Z` already contains the active tool's Z difference, and the toolchanger adds `gcode_z_offset` again on every move. Subtract it once after the result has been applied.
+- The configured positions are toolhead coordinates for the reference tool. For another tool, pass positions shifted by that tool's X/Y offsets, so its nozzle lands on the switch and its probe on the bed site.
+
+`end_gcode` runs after the offset has been applied and is the place for the Z part. It also runs after a failed `CALIBRATE_Z`, so guard the adjustment with `last_query`, which is only `True` after a successful run; without the guard a failed calibration would shift the Z offset:
+
+```text
+[z_calibration]
+...
+end_gcode:
+    DOCK_PROBE
+    {% set tool = printer.toolchanger.tool %}
+    {% if tool and printer.z_calibration.last_query %}
+        SET_GCODE_OFFSET Z_ADJUST={printer[tool].gcode_z_offset * -1} MOVE=1
+    {% endif %}
+```
+
+The X/Y part goes into the `PRINT_START` macro that calls `CALIBRATE_Z`. The transform adds the tool offsets to the G-code coordinate, so the toolhead coordinate that puts this tool's nozzle on the switch is the configured position plus the tool's offsets:
+
+```text
+{% set tool = printer.toolchanger.tool %}
+{% if tool %}
+    {% set dx = printer[tool].gcode_x_offset %}
+    {% set dy = printer[tool].gcode_y_offset %}
+    CALIBRATE_Z NOZZLE_POSITION={nozzle_x + dx},{nozzle_y + dy} SWITCH_POSITION={switch_x + dx},{switch_y + dy} BED_POSITION={bed_x + dx},{bed_y + dy}
+{% else %}
+    CALIBRATE_Z
+{% endif %}
+```
+
+Skip the X/Y part when every tool's nozzle reaches the switch and every probe reaches its bed site from the configured positions anyway, which is the case for small offsets and a switch with a generous contact plate. `CALIBRATE_Z` still reports the tool offset warning with a non-reference tool; with both compensations in place it is expected. This setup was contributed by a multi-tool user; thanks for sharing it.
+
 ## Bed Mesh Zero Reference
 
 For new bed mesh configurations, prefer `zero_reference_position`. If `bed_xy_position` is omitted, `CALIBRATE_Z` uses this mesh position.
