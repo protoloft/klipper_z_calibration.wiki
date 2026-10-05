@@ -46,6 +46,14 @@ Important rule:
 
 See [Configuration: Switch Offset](https://github.com/protoloft/klipper_z_calibration/wiki/How-To-Configure-It#switch-offset) for setup details.
 
+### Why Not Probe the Trigger Point Directly
+
+Probing the endstop pin with the probe itself, instead of pressing it with the switch body, is deliberately not supported.
+
+Every measurement presses one switch against a rigid counterpart: the nozzle and the switch body against the endstop pin, the probe against the bed. With the probe on the endstop pin, two spring-loaded switches push against each other. How far the pin moves before the probe triggers then depends on the ratio of their spring forces, on friction, and on wear, and nothing monitors that movement. The result is not repeatable.
+
+It also does not remove `switch_offset`. The nozzle still presses the pin until the endstop triggers, but the probe no longer does, so the pre-travel of the endstop no longer cancels out. A tuning value is still needed. It only means something different, and it would usually have to be zero or negative.
+
 ## Why Absolute Values Can Vary
 
 The absolute numbers reported by calibration can vary. That is expected. The plugin cares about the relationship between the measured positions.
